@@ -195,7 +195,7 @@ export default function App() {
     <div className="min-h-screen bg-slate-50">
       <PrintStyles />
       <Header view={view} onHome={() => { setView('home'); setActiveProject(null); setActiveReport(null); }} />
-      <div className="max-w-6xl mx-auto px-4 py-6 no-print">
+      <div className={`max-w-6xl mx-auto px-4 py-6 ${view === 'view-report' ? '' : 'no-print'}`}>
         {view === 'loading' && <div className="text-center py-20 text-slate-500">Loading…</div>}
         {view === 'home' && <Home projects={projects} onOpen={loadProject} onNew={() => { setActiveProject(null); setView('new-project'); }} onDelete={deleteProject} />}
         {view === 'new-project' && <ProjectEditor project={null} onSave={async (p) => { await saveProject(p); setActiveProjectId(p.id); setView('project'); }} onCancel={() => setView('home')} />}
