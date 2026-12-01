@@ -946,7 +946,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
               @bottom-left { content: "Confidential | ${customerForFooter} | Weekly Project Update"; font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
                   @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
                     }
-                      .schedule-page { page: schedule; }
+                      .schedule-page { page: schedule; } .schedule-page:last-of-type { page-break-after: avoid; break-after: avoid; } @media print { .print-area, .printable-report { page-break-after: avoid; break-after: avoid; } }
       `}</style>
 
       <div className="no-print flex items-center justify-between mb-5">
@@ -1089,11 +1089,10 @@ function ReportPreview({ project, report, onBack, onEdit }) {
               </PreviewSection>
             )}
 
-            <PreviewSection title="Outstanding RFIs, Submittals & Change Orders">
+            {(has(report.rfis) || has(report.submittals) || has(report.changeOrders)) && <PreviewSection title="Outstanding RFIs, Submittals & Change Orders">
               <RowTable title="Outstanding RFIs" rows={report.rfis} />
               <RowTable title="Outstanding Submittals" rows={report.submittals} />
-              <RowTable title="Change Orders" rows={report.changeOrders} />
-            </PreviewSection>
+              <RowTable title="Change Orders" rows={report.changeOrders} /></PreviewSection>}
 
             <PreviewSection title="Items Impacting / Delaying Project Schedule">
               {filteredDelays.length > 0 ? <ol className="list-decimal pl-6 text-sm space-y-1">{filteredDelays.map((d, i) => <li key={i}>{d}</li>)}</ol> : <p className="text-sm italic text-slate-500">None.</p>}
