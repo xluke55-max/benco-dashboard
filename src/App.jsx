@@ -940,6 +940,13 @@ function ReportPreview({ project, report, onBack, onEdit }) {
           @bottom-left { content: "Confidential | ${customerForFooter} | Weekly Project Update"; font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
           @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
         }
+  @page schedule {
+      size: letter landscape;
+          margin: 0.5in;
+              @bottom-left { content: "Confidential | ${customerForFooter} | Weekly Project Update"; font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
+                  @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
+                    }
+                      .schedule-page { page: schedule; }
       `}</style>
 
       <div className="no-print flex items-center justify-between mb-5">
@@ -1112,7 +1119,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
           )}
 
           {report.scheduleImages && report.scheduleImages.length > 0 && report.scheduleImages.map((img, i) => (
-            <div key={img.id} className="page-break">
+            <div key={img.id} className="page-break schedule-page">
               {i === 0 && <h2 className="text-lg font-bold text-center border-b-2 border-orange-600 pb-1 mb-4">PROJECT SCHEDULE</h2>}
               <img src={img.data} alt={`Schedule page ${i + 1}`} className="w-full border border-slate-300 rounded" />
             </div>
