@@ -1120,7 +1120,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
 
           {report.scheduleImages && report.scheduleImages.length > 0 && report.scheduleImages.map((img, i) => (
             <div key={img.id} className="page-break schedule-page">
-              {i === 0 && <h2 className="text-lg font-bold text-center border-b-2 border-orange-600 pb-1 mb-4">PROJECT SCHEDULE</h2>}
+              
               <img src={img.data} alt={`Schedule page ${i + 1}`} className="w-full border border-slate-300 rounded" />
             </div>
           ))}
