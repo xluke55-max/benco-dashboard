@@ -360,7 +360,7 @@ function ProjectEditor({ project, onSave, onCancel }) {
     city: project.city || '',
     stateCode: project.stateCode || '',
     zipCode: project.zipCode || '',
-    utilities: project.utilities || [...DEFAULT_UTILITIES],
+    utilities: (project.utilities && project.utilities.length > 0) ? project.utilities : [...DEFAULT_UTILITIES], milestones: (project.milestones && project.milestones.length > 0) ? project.milestones : [...DEFAULT_MILESTONES], longLeadItems: (project.longLeadItems && project.longLeadItems.length > 0) ? project.longLeadItems : [...DEFAULT_LONG_LEAD],
   } : {
     id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
     name: '', customerName: '',
