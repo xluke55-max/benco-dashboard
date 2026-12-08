@@ -957,7 +957,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
         </div>
       </div>
 
-      <div className="print-area bg-white shadow-sm border border-slate-200 print:shadow-none print:border-0 mx-auto" style={{ maxWidth: '8.5in' }}>
+      <div className="print-area bg-white mx-auto" style={{ maxWidth: '8.5in' }}>
         <div className="printable-report p-8 print:p-0">
           <div className="flex items-center justify-between border-b-2 border-slate-700 pb-3 mb-5 avoid-break gap-4">
             <div className="w-32 flex-shrink-0">
