@@ -946,7 +946,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
               @bottom-left { content: "Confidential | ${customerForFooter} | Weekly Project Update"; font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
                   @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
                     }
-.schedule-page { page: schedule; }                       .schedule-page:last-of-type { page-break-after: avoid; break-after: avoid; } @media print { .print-area, .printable-report { page-break-after: avoid; break-after: avoid; } } @media print { .schedule-page { break-after: avoid !important; page-break-after: avoid !important; } .print-area > *:last-child, .printable-report > *:last-child { break-after: avoid !important; page-break-after: avoid !important; margin-bottom: 0 !important; padding-bottom: 0 !important; } .hidden { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; } } @media print { html, body { background: white !important; margin: 0 !important; } .print-area { background: transparent !important; box-shadow: none !important; border: none !important; max-width: 100% !important; } .printable-report { background: transparent !important; border: none !important; box-shadow: none !important; } *, *::before, *::after { box-shadow: none !important; } .print-area::after, .printable-report::after { display: none !important; content: none !important; } } @media print { .schedule-page { page: schedule !important; } .print-area > *:last-child { page: schedule !important; } }
+                      .schedule-page { page: schedule; } .schedule-page:last-of-type { page-break-after: avoid; break-after: avoid; } @media print { .print-area, .printable-report { page-break-after: avoid; break-after: avoid; } }
       `}</style>
 
       <div className="no-print flex items-center justify-between mb-5">
@@ -1124,7 +1124,9 @@ function ReportPreview({ project, report, onBack, onEdit }) {
             </div>
           ))}
 
-          
+          <div className="hidden">
+            Confidential | {project.customerName || project.name} | Weekly Project Update
+          </div>
         </div>
       </div>
     </div>
