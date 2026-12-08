@@ -998,10 +998,10 @@ function ReportPreview({ project, report, onBack, onEdit }) {
                 <thead><tr className="bg-slate-700 text-white"><th className="border border-slate-600 p-1.5 text-left">Milestone</th><th className="border border-slate-600 p-1.5 text-left">Baseline</th><th className="border border-slate-600 p-1.5 text-left">Current</th><th className="border border-slate-600 p-1.5 text-left">Notes</th></tr></thead>
                 <tbody>{project.milestones.map((m, i) => (
                   <tr key={i} className={i % 2 ? 'bg-slate-50' : ''}>
-                    <td className="border border-slate-300 p-1.5 font-semibold">{m.milestone}</td>
-                    <td className="border border-slate-300 p-1.5">{m.baseline ? fmtShort(m.baseline) : ''}</td>
-                    <td className="border border-slate-300 p-1.5">{m.current ? fmtShort(m.current) : ''}</td>
-                    <td className="border border-slate-300 p-1.5">{m.notes}</td>
+                    <td className="border border-slate-700 p-1.5 font-semibold">{m.milestone}</td>
+                    <td className="border border-slate-700 p-1.5">{m.baseline ? fmtShort(m.baseline) : ''}</td>
+                    <td className="border border-slate-700 p-1.5">{m.current ? fmtShort(m.current) : ''}</td>
+                    <td className="border border-slate-700 p-1.5">{m.notes}</td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -1023,10 +1023,10 @@ function ReportPreview({ project, report, onBack, onEdit }) {
                   <thead><tr className="bg-slate-700 text-white"><th className="p-1.5 text-left border border-slate-600">Item</th><th className="p-1.5 text-left border border-slate-600">Order Date</th><th className="p-1.5 text-left border border-slate-600">Installation Date</th><th className="p-1.5 text-left border border-slate-600">Notes</th></tr></thead>
                   <tbody>{report.longLeadItems.map((it, i) => (
                     <tr key={i} className={i % 2 ? 'bg-slate-50' : ''}>
-                      <td className="p-1.5 border border-slate-300 font-semibold">{it.item}</td>
-                      <td className="p-1.5 border border-slate-300">{it.orderDate}</td>
-                      <td className="p-1.5 border border-slate-300">{it.installDate}</td>
-                      <td className="p-1.5 border border-slate-300">{it.notes}</td>
+                      <td className="p-1.5 border border-slate-700 font-semibold">{it.item}</td>
+                      <td className="p-1.5 border border-slate-700">{it.orderDate}</td>
+                      <td className="p-1.5 border border-slate-700">{it.installDate}</td>
+                      <td className="p-1.5 border border-slate-700">{it.notes}</td>
                     </tr>
                   ))}</tbody>
                 </table>
@@ -1039,10 +1039,10 @@ function ReportPreview({ project, report, onBack, onEdit }) {
                   <thead><tr className="bg-slate-700 text-white"><th className="p-1.5 text-left border border-slate-600">Utility</th><th className="p-1.5 text-left border border-slate-600">Baseline</th><th className="p-1.5 text-left border border-slate-600">Current</th><th className="p-1.5 text-left border border-slate-600">Notes</th></tr></thead>
                   <tbody>{report.utilities.map((u, i) => (
                     <tr key={i} className={i % 2 ? 'bg-slate-50' : ''}>
-                      <td className="p-1.5 border border-slate-300 font-semibold">{u.utility}</td>
-                      <td className="p-1.5 border border-slate-300">{u.baseline ? fmtShort(u.baseline) : ''}</td>
-                      <td className="p-1.5 border border-slate-300">{u.current ? fmtShort(u.current) : ''}</td>
-                      <td className="p-1.5 border border-slate-300">{u.notes}</td>
+                      <td className="p-1.5 border border-slate-700 font-semibold">{u.utility}</td>
+                      <td className="p-1.5 border border-slate-700">{u.baseline ? fmtShort(u.baseline) : ''}</td>
+                      <td className="p-1.5 border border-slate-700">{u.current ? fmtShort(u.current) : ''}</td>
+                      <td className="p-1.5 border border-slate-700">{u.notes}</td>
                     </tr>
                   ))}</tbody>
                 </table>
@@ -1071,15 +1071,15 @@ function ReportPreview({ project, report, onBack, onEdit }) {
                   <tbody>
                     {report.weather.map((d, i) => (
                       <tr key={i} className={i % 2 ? 'bg-slate-50' : ''}>
-                        <td className="border border-slate-300 p-1 text-center font-bold text-orange-600">{dayLetter(d.date)}</td>
-                        <td className="border border-slate-300 p-1 text-center font-bold text-orange-600">{dayNum(d.date)}</td>
-                        <td className="border border-slate-300 p-1 text-center">{d.tempMax}</td>
-                        <td className="border border-slate-300 p-1 text-center">{d.tempAvg}</td>
-                        <td className="border border-slate-300 p-1 text-center">{d.tempMin}</td>
-                        <td className="border border-slate-300 p-1 text-center">{d.windMax}</td>
-                        <td className="border border-slate-300 p-1 text-center">{d.windAvg}</td>
-                        <td className="border border-slate-300 p-1 text-center">{d.windMin}</td>
-                        <td className="border border-slate-300 p-1 text-center">{d.precip}</td>
+                        <td className="border border-slate-700 p-1 text-center font-bold text-orange-600">{dayLetter(d.date)}</td>
+                        <td className="border border-slate-700 p-1 text-center font-bold text-orange-600">{dayNum(d.date)}</td>
+                        <td className="border border-slate-700 p-1 text-center">{d.tempMax}</td>
+                        <td className="border border-slate-700 p-1 text-center">{d.tempAvg}</td>
+                        <td className="border border-slate-700 p-1 text-center">{d.tempMin}</td>
+                        <td className="border border-slate-700 p-1 text-center">{d.windMax}</td>
+                        <td className="border border-slate-700 p-1 text-center">{d.windAvg}</td>
+                        <td className="border border-slate-700 p-1 text-center">{d.windMin}</td>
+                        <td className="border border-slate-700 p-1 text-center">{d.precip}</td>
                       </tr>
                     ))}
                     <tr className="bg-slate-700 text-white font-semibold"><td colSpan="9" className="border border-slate-600 p-1">Total Precipitation: {totalPrecip.toFixed(2)}"</td></tr>
@@ -1109,7 +1109,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
               <div className="grid grid-cols-2 gap-4">
                 {report.photos.map(p => (
                   <div key={p.id} className="avoid-break">
-                    <img src={p.data} alt="" className="w-full border border-slate-300 rounded" />
+                    <img src={p.data} alt="" className="w-full border border-slate-700 rounded" />
                     {p.caption && <div className="font-semibold text-sm mt-1">{p.caption}</div>}
                   </div>
                 ))}
@@ -1120,7 +1120,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
           {report.scheduleImages && report.scheduleImages.length > 0 && report.scheduleImages.map((img, i) => (
             <div key={img.id} className="page-break schedule-page">
               
-              <img src={img.data} alt={`Schedule page ${i + 1}`} className="w-full border border-slate-300 rounded" />
+              <img src={img.data} alt={`Schedule page ${i + 1}`} className="w-full border border-slate-700 rounded" />
             </div>
           ))}
 
@@ -1150,14 +1150,14 @@ function RowTable({ title, rows }) {
     <div className="mb-3">
       <div className="bg-slate-700 text-white text-xs font-bold px-2 py-1 rounded-t">{title}</div>
       <table className="w-full text-xs border-collapse">
-        <thead><tr className="bg-slate-100"><th className="border border-slate-300 p-1 text-left">#</th><th className="border border-slate-300 p-1 text-left">Description</th><th className="border border-slate-300 p-1 text-left">Submitted</th><th className="border border-slate-300 p-1 text-left">Due</th><th className="border border-slate-300 p-1 text-left">Status</th></tr></thead>
+        <thead><tr className="bg-slate-100"><th className="border border-slate-700 p-1 text-left">#</th><th className="border border-slate-700 p-1 text-left">Description</th><th className="border border-slate-700 p-1 text-left">Submitted</th><th className="border border-slate-700 p-1 text-left">Due</th><th className="border border-slate-700 p-1 text-left">Status</th></tr></thead>
         <tbody>{rows.map((r, i) => (
           <tr key={r.id || i}>
-            <td className="border border-slate-300 p-1">{r.number}</td>
-            <td className="border border-slate-300 p-1 font-semibold">{r.description}</td>
-            <td className="border border-slate-300 p-1">{r.submitted ? fmtShort(r.submitted) : ''}</td>
-            <td className="border border-slate-300 p-1">{r.due ? fmtShort(r.due) : ''}</td>
-            <td className={`border border-slate-300 p-1 font-semibold ${r.status === 'Closed' ? 'text-green-700' : r.status === 'Open' ? 'text-red-700' : 'text-amber-700'}`}>{r.status}</td>
+            <td className="border border-slate-700 p-1">{r.number}</td>
+            <td className="border border-slate-700 p-1 font-semibold">{r.description}</td>
+            <td className="border border-slate-700 p-1">{r.submitted ? fmtShort(r.submitted) : ''}</td>
+            <td className="border border-slate-700 p-1">{r.due ? fmtShort(r.due) : ''}</td>
+            <td className={`border border-slate-700 p-1 font-semibold ${r.status === 'Closed' ? 'text-green-700' : r.status === 'Open' ? 'text-red-700' : 'text-amber-700'}`}>{r.status}</td>
           </tr>
         ))}</tbody>
       </table>
