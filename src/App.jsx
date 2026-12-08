@@ -1109,7 +1109,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
               <div className="grid grid-cols-2 gap-4">
                 {report.photos.map(p => (
                   <div key={p.id} className="avoid-break">
-                    <img src={p.data} alt="" className="w-full border border-slate-700 rounded" />
+                    <img src={p.data} alt="" className="w-full" />
                     {p.caption && <div className="font-semibold text-sm mt-1">{p.caption}</div>}
                   </div>
                 ))}
@@ -1120,7 +1120,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
           {report.scheduleImages && report.scheduleImages.length > 0 && report.scheduleImages.map((img, i) => (
             <div key={img.id} className="page-break schedule-page">
               
-              <img src={img.data} alt={`Schedule page ${i + 1}`} className="w-full border border-slate-700 rounded" />
+              <img src={img.data} alt={`Schedule page ${i + 1}`} className="w-full" />
             </div>
           ))}
 
