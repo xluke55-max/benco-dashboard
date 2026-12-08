@@ -228,7 +228,7 @@ function PrintStyles() {
         .page-break { page-break-before: always; }
         .avoid-break { page-break-inside: avoid; }
       }
-      .printable-report { font-family: Calibri, Arial, sans-serif; color: #1a1a1a; }
+      .printable-report { font-family: Calibri, Arial, sans-serif; color: #1a1a1a; } .printable-report ul { list-style-type: disc !important; padding-left: 1.5rem !important; margin-left: 0 !important; } .printable-report ul li { display: list-item !important; list-style-position: outside !important; margin-bottom: 2px; } .printable-report ol { list-style-type: decimal !important; padding-left: 1.5rem !important; margin-left: 0 !important; } .printable-report ol li { display: list-item !important; list-style-position: outside !important; margin-bottom: 2px; }
     `}</style>
   );
 }
@@ -929,7 +929,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
   const filteredLookAhead = (report.lookAhead || []).filter(x => x && x.trim());
   const filteredDelays = (report.delayItems || []).filter(x => x && x.trim());
   const filteredOwnerActions = (report.ownerActionItems || []).filter(x => x && x.trim());
-  const customerForFooter = (project.customerName || project.name).replace(/['"\\]/g, '');
+  const customerForFooter = (project.name || '').replace(/["\\]/g, '');
 
   return (
     <div>
