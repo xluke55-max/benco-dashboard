@@ -946,7 +946,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
               @bottom-left { content: "Confidential | ${customerForFooter} | Weekly Project Update"; font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
                   @bottom-right { content: "Page " counter(page) " of " counter(pages); font-family: Calibri, Arial, sans-serif; font-size: 9pt; color: #64748b; }
                     }
-                      .schedule-page { page: schedule; } .schedule-page:last-of-type { page-break-after: avoid; break-after: avoid; } @media print { .print-area, .printable-report { page-break-after: avoid; break-after: avoid; } }
+                      .schedule-page { page: schedule; } .schedule-page:last-of-type { page-break-after: avoid; break-after: avoid; } @media print { .print-area, .printable-report { page-break-after: avoid; break-after: avoid; } } @media print { .schedule-page { break-after: avoid !important; page-break-after: avoid !important; } .print-area > *:last-child, .printable-report > *:last-child { break-after: avoid !important; page-break-after: avoid !important; margin-bottom: 0 !important; padding-bottom: 0 !important; } .hidden { display: none !important; visibility: hidden !important; height: 0 !important; overflow: hidden !important; } }
       `}</style>
 
       <div className="no-print flex items-center justify-between mb-5">
@@ -1124,9 +1124,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
             </div>
           ))}
 
-          <div className="hidden">
-            Confidential | {project.customerName || project.name} | Weekly Project Update
-          </div>
+          
         </div>
       </div>
     </div>
