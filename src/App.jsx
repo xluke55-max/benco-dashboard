@@ -28,7 +28,7 @@ async function compressImage(file, maxWidth = 1000, quality = 0.7) {
         let { width, height } = img;
         if (width > maxWidth) { height = (maxWidth / width) * height; width = maxWidth; }
         canvas.width = width; canvas.height = height;
-        canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+        const ctx = canvas.getContext('2d'); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, width, height); ctx.drawImage(img, 0, 0, width, height);
         resolve(canvas.toDataURL('image/jpeg', quality));
       };
       img.onerror = reject;
