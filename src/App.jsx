@@ -1124,7 +1124,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
             </div>
           ))}
 
-          <div className="text-center text-xs text-slate-500 border-t border-slate-200 pt-2 mt-6 print:hidden">
+          <div className="hidden">
             Confidential | {project.customerName || project.name} | Weekly Project Update
           </div>
         </div>
