@@ -951,6 +951,17 @@ function ReportPreview({ project, report, onBack, onEdit }) {
       document.body.appendChild(clone);
       clone.querySelectorAll('.schedule-page').forEach(el => el.remove());
       clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      // Identify and remove the Project Photos section from the main clone so it renders on its own page
+      let photosCloneEl = null;
+      const cloneSections = clone.querySelectorAll('div.mb-4.avoid-break');
+      for (const sec of cloneSections) {
+        const h2 = sec.querySelector('h2');
+        if (h2 && h2.textContent.trim().toLowerCase().includes('project photos')) {
+          photosCloneEl = sec;
+          break;
+        }
+      }
+      if (photosCloneEl) photosCloneEl.remove();
       const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
       document.body.removeChild(clone);
       const imgW = availW;
@@ -965,6 +976,37 @@ function ReportPreview({ project, report, onBack, onEdit }) {
         pdf.addPage();
         pdf.addImage(imgData, 'JPEG', margin, position + margin, imgW, imgH);
         heightLeft -= availH;
+      }
+      // Render Project Photos as its own portrait page(s)
+      let photosLiveEl = null;
+      const liveSections = printArea.querySelectorAll('div.mb-4.avoid-break');
+      for (const sec of liveSections) {
+        const h2 = sec.querySelector('h2');
+        if (h2 && h2.textContent.trim().toLowerCase().includes('project photos')) {
+          photosLiveEl = sec;
+          break;
+        }
+      }
+      if (photosLiveEl) {
+        const photosCanvas = await html2canvas(photosLiveEl, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+        const pImgW = availW;
+        const pImgH = (photosCanvas.height / photosCanvas.width) * pImgW;
+        const pImgData = photosCanvas.toDataURL('image/jpeg', 0.92);
+        pdf.addPage();
+        if (pImgH <= availH) {
+          pdf.addImage(pImgData, 'JPEG', margin, margin, pImgW, pImgH);
+        } else {
+          let pLeft = pImgH;
+          let pPos = 0;
+          pdf.addImage(pImgData, 'JPEG', margin, margin, pImgW, pImgH);
+          pLeft -= availH;
+          while (pLeft > 0) {
+            pPos = pLeft - pImgH;
+            pdf.addPage();
+            pdf.addImage(pImgData, 'JPEG', margin, pPos + margin, pImgW, pImgH);
+            pLeft -= availH;
+          }
+        }
       }
       const schedulePages = document.querySelectorAll('.schedule-page');
       for (const schedEl of schedulePages) {
