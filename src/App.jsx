@@ -985,11 +985,18 @@ function ReportPreview({ project, report, onBack, onEdit }) {
       const footer = 'Confidential | ' + (project.name || '') + ' | Weekly Project Update';
       for (let i = 1; i <= count; i++) {
         pdf.setPage(i);
+        const pS = pdf.internal.pageSize;
+        const pW = pS.getWidth();
+        const pH = pS.getHeight();
+        pdf.setFillColor(255, 255, 255);
+        pdf.rect(0, 0, pW, margin, 'F');
+        pdf.rect(0, pH - margin, pW, margin, 'F');
+        pdf.rect(0, 0, margin, pH, 'F');
+        pdf.rect(pW - margin, 0, margin, pH, 'F');
         pdf.setFontSize(9);
         pdf.setTextColor(100, 116, 139);
-        const pS = pdf.internal.pageSize;
-        pdf.text(footer, 0.5, pS.getHeight() - 0.25);
-        pdf.text('Page ' + i + ' of ' + count, pS.getWidth() - 0.5, pS.getHeight() - 0.25, { align: 'right' });
+        pdf.text(footer, 0.5, pH - 0.25);
+        pdf.text('Page ' + i + ' of ' + count, pW - 0.5, pH - 0.25, { align: 'right' });
       }
       const fn = (project.name || 'Project').replace(/[^a-z0-9]/gi, '_') + '_Weekly_Report.pdf';
       pdf.save(fn);
