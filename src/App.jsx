@@ -953,11 +953,10 @@ function ReportPreview({ project, report, onBack, onEdit }) {
       clone.querySelectorAll('.no-print').forEach(el => el.remove());
       // Identify and remove the Project Photos section from the main clone so it renders on its own page
       let photosCloneEl = null;
-      const cloneSections = clone.querySelectorAll('div.mb-4.avoid-break');
-      for (const sec of cloneSections) {
-        const h2 = sec.querySelector('h2');
-        if (h2 && h2.textContent.trim().toLowerCase().includes('project photos')) {
-          photosCloneEl = sec;
+      const cloneH2s = clone.querySelectorAll('h2');
+      for (const h2 of cloneH2s) {
+        if (h2.textContent.trim().toLowerCase().includes('project photos')) {
+          photosCloneEl = h2.closest('.page-break') || h2.closest('.avoid-break') || h2.parentElement;
           break;
         }
       }
@@ -979,11 +978,10 @@ function ReportPreview({ project, report, onBack, onEdit }) {
       }
       // Render Project Photos as its own portrait page(s)
       let photosLiveEl = null;
-      const liveSections = printArea.querySelectorAll('div.mb-4.avoid-break');
-      for (const sec of liveSections) {
-        const h2 = sec.querySelector('h2');
-        if (h2 && h2.textContent.trim().toLowerCase().includes('project photos')) {
-          photosLiveEl = sec;
+      const liveH2s = printArea.querySelectorAll('h2');
+      for (const h2 of liveH2s) {
+        if (h2.textContent.trim().toLowerCase().includes('project photos')) {
+          photosLiveEl = h2.closest('.page-break') || h2.closest('.avoid-break') || h2.parentElement;
           break;
         }
       }
