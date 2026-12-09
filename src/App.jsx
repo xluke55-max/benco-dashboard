@@ -1,4 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
+import jsPDF from 'jspdf';
+import html2canvas from 'html2canvas';
 import { Plus, Building2, FileText, Trash2, Edit2, Save, X, Printer, Upload, ArrowLeft, Eye, Copy, RefreshCw, Cloud, Settings, FolderOpen } from 'lucide-react';
 
 // Storage uses browser localStorage
@@ -931,6 +933,72 @@ function ReportPreview({ project, report, onBack, onEdit }) {
   const filteredOwnerActions = (report.ownerActionItems || []).filter(x => x && x.trim());
   const customerForFooter = (project.name || '').replace(/["\\]/g, '');
 
+
+  const handlePrint = async () => {
+    const printArea = document.querySelector('.print-area');
+    if (!printArea) { alert('Print area not found'); return; }
+    try {
+      const pdf = new jsPDF({ orientation: 'p', unit: 'in', format: 'letter' });
+      const pageW = 8.5, pageH = 11, margin = 0.5;
+      const availW = pageW - 2 * margin;
+      const availH = pageH - 2 * margin;
+      const clone = printArea.cloneNode(true);
+      clone.style.position = 'absolute';
+      clone.style.left = '-9999px';
+      clone.style.top = '0';
+      clone.style.width = printArea.offsetWidth + 'px';
+      clone.style.background = '#ffffff';
+      document.body.appendChild(clone);
+      clone.querySelectorAll('.schedule-page').forEach(el => el.remove());
+      clone.querySelectorAll('.no-print').forEach(el => el.remove());
+      const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+      document.body.removeChild(clone);
+      const imgW = availW;
+      const imgH = (canvas.height / canvas.width) * imgW;
+      const imgData = canvas.toDataURL('image/jpeg', 0.92);
+      let heightLeft = imgH;
+      let position = 0;
+      pdf.addImage(imgData, 'JPEG', margin, margin, imgW, imgH);
+      heightLeft -= availH;
+      while (heightLeft > 0) {
+        position = heightLeft - imgH;
+        pdf.addPage();
+        pdf.addImage(imgData, 'JPEG', margin, position + margin, imgW, imgH);
+        heightLeft -= availH;
+      }
+      const schedulePages = document.querySelectorAll('.schedule-page');
+      for (const schedEl of schedulePages) {
+        const schedCanvas = await html2canvas(schedEl, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+        pdf.addPage('letter', 'landscape');
+        const lW = 11, lH = 8.5;
+        const availLW = lW - 2 * margin;
+        const availLH = lH - 2 * margin;
+        const ratio = schedCanvas.width / schedCanvas.height;
+        let w = availLW;
+        let h = w / ratio;
+        if (h > availLH) { h = availLH; w = h * ratio; }
+        const xOff = (lW - w) / 2;
+        const yOff = (lH - h) / 2;
+        pdf.addImage(schedCanvas.toDataURL('image/jpeg', 0.92), 'JPEG', xOff, yOff, w, h);
+      }
+      const count = pdf.getNumberOfPages();
+      const footer = 'Confidential | ' + (project.name || '') + ' | Weekly Project Update';
+      for (let i = 1; i <= count; i++) {
+        pdf.setPage(i);
+        pdf.setFontSize(9);
+        pdf.setTextColor(100, 116, 139);
+        const pS = pdf.internal.pageSize;
+        pdf.text(footer, 0.5, pS.getHeight() - 0.25);
+        pdf.text('Page ' + i + ' of ' + count, pS.getWidth() - 0.5, pS.getHeight() - 0.25, { align: 'right' });
+      }
+      const fn = (project.name || 'Project').replace(/[^a-z0-9]/gi, '_') + '_Weekly_Report.pdf';
+      pdf.save(fn);
+    } catch (err) {
+      console.error('PDF error:', err);
+      alert('Error generating PDF: ' + err.message);
+    }
+  };
+
   return (
     <div>
       <style>{`
@@ -953,7 +1021,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
         <button onClick={onBack} className="text-sm text-slate-600 hover:text-slate-900 flex items-center gap-1"><ArrowLeft size={16} /> Back</button>
         <div className="flex gap-2">
           <button onClick={onEdit} className="px-4 py-2 bg-slate-100 hover:bg-slate-200 rounded-md flex items-center gap-2 text-sm"><Edit2 size={14} /> Edit</button>
-          <button onClick={() => window.print()} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-md flex items-center gap-2 text-sm font-medium"><Printer size={16} /> Print / Save PDF</button>
+          <button onClick={handlePrint} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-md flex items-center gap-2 text-sm font-medium"><Printer size={16} /> Print / Save PDF</button>
         </div>
       </div>
 
