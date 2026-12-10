@@ -172,7 +172,7 @@ function LoginScreen() {
         <h1 className="text-2xl font-bold mb-2 text-slate-800">Benco Weekly Report Dashboard</h1>
         <p className="text-slate-600 mb-6">Sign in with your Google account to continue</p>
         <button onClick={handleSignIn} disabled={busy} className="w-full bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-md font-medium disabled:opacity-50">
-          {busy ? 'Signing inâ¦' : 'Sign in with Google'}
+          {busy ? 'Signing in…' : 'Sign in with Google'}
         </button>
         {err && <p className="mt-4 text-sm text-red-600">{err}</p>}
       </div>
@@ -184,7 +184,7 @@ function AuthGate({ children }) {
   const [user, setUser] = useState(null);
   const [authReady, setAuthReady] = useState(false);
   useEffect(() => onAuthChange(u => { setUser(u); setAuthReady(true); }), []);
-  if (!authReady) return <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">Loadingâ¦</div>;
+  if (!authReady) return <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">Loading…</div>;
   if (!user) return <LoginScreen />;
   return (
     <>
@@ -247,7 +247,7 @@ function AppInner() {
       <PrintStyles />
       <Header view={view} onHome={() => { setView('home'); setActiveProject(null); setActiveReport(null); }} />
       <div className={`max-w-6xl mx-auto px-4 py-6 ${view === 'view-report' ? '' : 'no-print'}`}>
-        {view === 'loading' && <div className="text-center py-20 text-slate-500">Loadingâ¦</div>}
+        {view === 'loading' && <div className="text-center py-20 text-slate-500">Loading…</div>}
         {view === 'home' && <Home projects={projects} onOpen={loadProject} onNew={() => { setActiveProject(null); setView('new-project'); }} onDelete={deleteProject} />}
         {view === 'new-project' && <ProjectEditor project={null} onSave={async (p) => { await saveProject(p); setActiveProjectId(p.id); setView('project'); }} onCancel={() => setView('home')} />}
         {view === 'edit-project' && activeProject && <ProjectEditor project={activeProject} onSave={async (p) => { await saveProject(p); setView('project'); }} onCancel={() => setView('project')} />}
@@ -442,15 +442,15 @@ function ProjectEditor({ project, onSave, onCancel }) {
   }
 
   async function geocode() {
-    if (!data.city) { setGeoMsg('â Please enter a city.'); return; }
-    if (!data.stateCode) { setGeoMsg('â Please select a state.'); return; }
+    if (!data.city) { setGeoMsg('✗ Please enter a city.'); return; }
+    if (!data.stateCode) { setGeoMsg('✗ Please select a state.'); return; }
     setGeocoding(true); setGeoMsg('');
     try {
       const { lat, lng } = await geocodeCityState(data.city, data.stateCode);
       setData({ ...data, lat, lng, address: buildAddress(data.streetAddress, data.city, data.stateCode, data.zipCode) });
-      setGeoMsg('â Location verified â weather will auto-fetch for reports');
+      setGeoMsg('✓ Location verified — weather will auto-fetch for reports');
     } catch (e) {
-      setGeoMsg(`â ${e.message || 'Could not verify location'}`);
+      setGeoMsg(`✗ ${e.message || 'Could not verify location'}`);
     } finally { setGeocoding(false); }
   }
 
@@ -493,18 +493,18 @@ function ProjectEditor({ project, onSave, onCancel }) {
           <div className="flex flex-wrap gap-2 items-center">
             <button onClick={geocode} disabled={!data.city || !data.stateCode || geocoding} className="px-3 py-2 bg-slate-700 hover:bg-slate-800 disabled:bg-slate-300 text-white rounded-md text-sm flex items-center gap-1">
               {geocoding ? <RefreshCw size={14} className="animate-spin" /> : <Cloud size={14} />}
-              {geocoding ? 'Verifyingâ¦' : 'Verify Location for Weather'}
+              {geocoding ? 'Verifying…' : 'Verify Location for Weather'}
             </button>
-            <span className="text-xs text-slate-500">Optional â only needed for weather auto-fetch.</span>
+            <span className="text-xs text-slate-500">Optional — only needed for weather auto-fetch.</span>
           </div>
-          {geoMsg && geoMsg.startsWith('â') && <p className="text-xs mt-1 text-green-700">{geoMsg}</p>}
-          {geoMsg && !geoMsg.startsWith('â') && (
+          {geoMsg && geoMsg.startsWith('✓') && <p className="text-xs mt-1 text-green-700">{geoMsg}</p>}
+          {geoMsg && !geoMsg.startsWith('✓') && (
             <div className="text-xs mt-2 p-2 bg-amber-50 border border-amber-200 rounded">
               <p className="text-amber-800">{geoMsg}</p>
-              <p className="text-slate-600 mt-1">No problem â you can save the project and enter weather manually each week.</p>
+              <p className="text-slate-600 mt-1">No problem — you can save the project and enter weather manually each week.</p>
             </div>
           )}
-          {data.lat && !geoMsg && <p className="text-xs text-green-700 mt-1">â Location verified â weather auto-fetch enabled</p>}
+          {data.lat && !geoMsg && <p className="text-xs text-green-700 mt-1">✓ Location verified — weather auto-fetch enabled</p>}
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Lead Project Manager"><input value={data.projectManager} onChange={e => setData({ ...data, projectManager: e.target.value })} className="input" /></Field>
@@ -523,7 +523,7 @@ function ProjectEditor({ project, onSave, onCancel }) {
         </div>
       </Section>
 
-      <Section title="Owner Critical Dates" subtitle="Project milestone schedule â appears on Page 1 of every report">
+      <Section title="Owner Critical Dates" subtitle="Project milestone schedule — appears on Page 1 of every report">
         <table className="w-full text-sm">
           <thead className="bg-slate-100 text-slate-700"><tr><th className="text-left p-2">Milestone</th><th className="text-left p-2 w-32">Baseline</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
           <tbody>
@@ -541,7 +541,7 @@ function ProjectEditor({ project, onSave, onCancel }) {
         <button onClick={() => setData({ ...data, milestones: [...data.milestones, { milestone: '', baseline: '', current: '', notes: '' }] })} className="mt-2 text-sm text-orange-600 hover:text-orange-700 flex items-center gap-1"><Plus size={14} /> Add Milestone</button>
       </Section>
 
-      <Section title="Long Lead Items" subtitle="Carries over to every report â update statuses weekly">
+      <Section title="Long Lead Items" subtitle="Carries over to every report — update statuses weekly">
         <table className="w-full text-sm">
           <thead className="bg-slate-100 text-slate-700"><tr><th className="text-left p-2">Item</th><th className="text-left p-2 w-32">Order Date</th><th className="text-left p-2 w-36">Install Date</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
           <tbody>
@@ -559,7 +559,7 @@ function ProjectEditor({ project, onSave, onCancel }) {
         <button onClick={() => setData({ ...data, longLeadItems: [...data.longLeadItems, { item: '', orderDate: 'N/A', installDate: '', notes: '' }] })} className="mt-2 text-sm text-orange-600 hover:text-orange-700 flex items-center gap-1"><Plus size={14} /> Add Item</button>
       </Section>
 
-      <Section title="Utilities" subtitle="Power, water, gas, internet status â carries over to every report">
+      <Section title="Utilities" subtitle="Power, water, gas, internet status — carries over to every report">
         <table className="w-full text-sm">
           <thead className="bg-slate-100 text-slate-700"><tr><th className="text-left p-2">Utility</th><th className="text-left p-2 w-32">Baseline</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
           <tbody>
@@ -666,18 +666,18 @@ function ProjectDashboard({ project, onEdit, onNewReport, onViewReport, onEditRe
         <h2 className="font-semibold text-slate-900">Weekly Reports</h2>
         <button onClick={startNewReport} className="bg-orange-600 hover:bg-orange-700 text-white px-4 py-2 rounded-md flex items-center gap-2 text-sm font-medium"><Plus size={16} /> New Report</button>
       </div>
-      {loading ? <div className="text-center py-10 text-slate-500 text-sm">Loading reportsâ¦</div> : reports.length === 0 ? (
+      {loading ? <div className="text-center py-10 text-slate-500 text-sm">Loading reports…</div> : reports.length === 0 ? (
         <div className="bg-white border border-slate-200 rounded-lg p-10 text-center">
           <FileText className="mx-auto text-slate-300 mb-3" size={40} />
           <p className="text-slate-600 mb-3">No reports yet for this project</p>
-          <button onClick={startNewReport} className="text-sm text-orange-600 hover:text-orange-700 font-medium">Create the first report â</button>
+          <button onClick={startNewReport} className="text-sm text-orange-600 hover:text-orange-700 font-medium">Create the first report →</button>
         </div>
       ) : (
         <div className="space-y-2">
           {reports.map(r => (
             <div key={r.id} className="bg-white border border-slate-200 rounded-lg p-3 flex items-center justify-between hover:border-orange-300">
               <button onClick={() => viewReport(r)} className="text-left flex-1 min-w-0">
-                <div className="font-medium text-slate-900">Week of {fmt(r.weekStart)} â {fmt(r.weekEnd)}</div>
+                <div className="font-medium text-slate-900">Week of {fmt(r.weekStart)} – {fmt(r.weekEnd)}</div>
                 <div className="text-xs text-slate-500">Report dated {fmt(r.reportDate)}</div>
               </button>
               <div className="flex items-center gap-1 flex-shrink-0">
@@ -714,8 +714,8 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
     try {
       const days = await fetchWeatherForRange(project.lat, project.lng, r.weekStart, r.weekEnd);
       update('weather', days);
-      setWeatherMsg(`â Weather fetched for ${days.length} days`);
-    } catch { setWeatherMsg('â Could not fetch weather.'); } finally { setFetchingWeather(false); }
+      setWeatherMsg(`✓ Weather fetched for ${days.length} days`);
+    } catch { setWeatherMsg('✗ Could not fetch weather.'); } finally { setFetchingWeather(false); }
   }
 
   function manualWeather() {
@@ -784,14 +784,14 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
       </Section>
 
       <Section title="Completed This Week">
-        <BulletList items={r.completed} onUpdate={(i, v) => updateList('completed', i, v)} onAdd={() => addToList('completed')} onRemove={i => removeFromList('completed', i)} placeholder="Describe a completed taskâ¦" />
+        <BulletList items={r.completed} onUpdate={(i, v) => updateList('completed', i, v)} onAdd={() => addToList('completed')} onRemove={i => removeFromList('completed', i)} placeholder="Describe a completed task…" />
       </Section>
 
       <Section title="One-Week Look-Ahead">
-        <BulletList items={r.lookAhead} onUpdate={(i, v) => updateList('lookAhead', i, v)} onAdd={() => addToList('lookAhead')} onRemove={i => removeFromList('lookAhead', i)} placeholder="Describe an upcoming taskâ¦" />
+        <BulletList items={r.lookAhead} onUpdate={(i, v) => updateList('lookAhead', i, v)} onAdd={() => addToList('lookAhead')} onRemove={i => removeFromList('lookAhead', i)} placeholder="Describe an upcoming task…" />
       </Section>
 
-      <Section title="Procurement / Long Lead Items" subtitle="Carried over from project â update statuses">
+      <Section title="Procurement / Long Lead Items" subtitle="Carried over from project — update statuses">
         <table className="w-full text-sm">
           <thead className="bg-slate-100"><tr><th className="text-left p-2">Item</th><th className="text-left p-2 w-32">Order</th><th className="text-left p-2 w-32">Install</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
           <tbody>
@@ -809,7 +809,7 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
         <button onClick={() => update('longLeadItems', [...r.longLeadItems, { item: '', orderDate: 'N/A', installDate: '', notes: '' }])} className="mt-2 text-sm text-orange-600 flex items-center gap-1"><Plus size={14} /> Add Item</button>
       </Section>
 
-      <Section title="Utilities" subtitle="Power, water, gas, internet â update status weekly">
+      <Section title="Utilities" subtitle="Power, water, gas, internet — update status weekly">
         <table className="w-full text-sm">
           <thead className="bg-slate-100"><tr><th className="text-left p-2">Utility</th><th className="text-left p-2 w-32">Baseline</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
           <tbody>
@@ -837,10 +837,10 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
           <button onClick={manualWeather} className="bg-orange-600 hover:bg-orange-700 text-white px-3 py-1.5 rounded text-sm flex items-center gap-2"><Edit2 size={14} /> Manual Entry</button>
         </div>
         {!project.lat && !r.weather && <p className="text-xs text-slate-500 mb-3">Click <strong>Manual Entry</strong> to fill in weather for this report week.</p>}
-        {weatherMsg && <p className={`text-xs mb-2 ${weatherMsg.startsWith('â') ? 'text-green-700' : 'text-amber-700'}`}>{weatherMsg}</p>}
+        {weatherMsg && <p className={`text-xs mb-2 ${weatherMsg.startsWith('✓') ? 'text-green-700' : 'text-amber-700'}`}>{weatherMsg}</p>}
         {r.weather && r.weather.length > 0 && (
           <table className="w-full text-xs">
-            <thead className="bg-slate-100"><tr><th className="p-1.5">Day</th><th className="p-1.5">Date</th><th className="p-1.5" colSpan="3">Temp Â°F</th><th className="p-1.5" colSpan="3">Wind mph</th><th className="p-1.5">Precip"</th></tr><tr className="bg-slate-50 text-slate-600"><th></th><th></th><th className="p-1">Max</th><th className="p-1">Avg</th><th className="p-1">Min</th><th className="p-1">Max</th><th className="p-1">Avg</th><th className="p-1">Min</th><th></th></tr></thead>
+            <thead className="bg-slate-100"><tr><th className="p-1.5">Day</th><th className="p-1.5">Date</th><th className="p-1.5" colSpan="3">Temp °F</th><th className="p-1.5" colSpan="3">Wind mph</th><th className="p-1.5">Precip"</th></tr><tr className="bg-slate-50 text-slate-600"><th></th><th></th><th className="p-1">Max</th><th className="p-1">Avg</th><th className="p-1">Min</th><th className="p-1">Max</th><th className="p-1">Avg</th><th className="p-1">Min</th><th></th></tr></thead>
             <tbody>
               {r.weather.map((w, i) => (
                 <tr key={i} className="border-b border-slate-100">
@@ -866,11 +866,11 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
       <RowSection title="Change Orders" rows={r.changeOrders} fields={['number', 'description', 'submitted', 'due', 'status']} labels={['#', 'Description', 'Submitted', 'Due', 'Status']} types={['text', 'text', 'date', 'date', 'select']} statusOptions={['Open', 'Closed', 'Pending']} onAdd={() => addRow('changeOrders', { number: '', description: '', submitted: '', due: '', status: 'Open' })} onUpdate={(i, k, v) => updateRow('changeOrders', i, k, v)} onRemove={i => removeRow('changeOrders', i)} />
 
       <Section title="Items Impacting / Delaying Project Schedule">
-        <BulletList items={r.delayItems} onUpdate={(i, v) => updateList('delayItems', i, v)} onAdd={() => addToList('delayItems')} onRemove={i => removeFromList('delayItems', i)} placeholder="Describe a delay or impactâ¦" emptyHint="No delays this week" />
+        <BulletList items={r.delayItems} onUpdate={(i, v) => updateList('delayItems', i, v)} onAdd={() => addToList('delayItems')} onRemove={i => removeFromList('delayItems', i)} placeholder="Describe a delay or impact…" emptyHint="No delays this week" />
       </Section>
 
       <Section title="Owner Action Items">
-        <BulletList items={r.ownerActionItems} onUpdate={(i, v) => updateList('ownerActionItems', i, v)} onAdd={() => addToList('ownerActionItems')} onRemove={i => removeFromList('ownerActionItems', i)} placeholder="Action item for the ownerâ¦" emptyHint="None at this time" />
+        <BulletList items={r.ownerActionItems} onUpdate={(i, v) => updateList('ownerActionItems', i, v)} onAdd={() => addToList('ownerActionItems')} onRemove={i => removeFromList('ownerActionItems', i)} placeholder="Action item for the owner…" emptyHint="None at this time" />
       </Section>
 
       <Section title="Project Photos">
@@ -893,7 +893,7 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
         )}
       </Section>
 
-      <Section title="Project Schedule" subtitle="Upload images of the full project schedule â appears at the end of the report">
+      <Section title="Project Schedule" subtitle="Upload images of the full project schedule — appears at the end of the report">
         <label className="cursor-pointer inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-md text-sm">
           <Upload size={14} /> Upload Schedule Pages
           <input type="file" accept="image/*" multiple onChange={handleScheduleUpload} className="hidden" />
@@ -929,7 +929,7 @@ function BulletList({ items, onUpdate, onAdd, onRemove, placeholder, emptyHint }
       {items.length === 0 && emptyHint && <p className="text-xs text-slate-400 italic">{emptyHint}</p>}
       {items.map((item, i) => (
         <div key={i} className="flex gap-2 items-start">
-          <span className="text-slate-400 mt-2">â¢</span>
+          <span className="text-slate-400 mt-2">•</span>
           <textarea value={item} onChange={e => onUpdate(i, e.target.value)} placeholder={placeholder} rows={1} className="input flex-1 resize-none" style={{ minHeight: '38px' }} onInput={e => { e.target.style.height = 'auto'; e.target.style.height = e.target.scrollHeight + 'px'; }} />
           <button onClick={() => onRemove(i)} className="p-2 text-slate-400 hover:text-red-600"><X size={14} /></button>
         </div>
@@ -1143,13 +1143,13 @@ function ReportPreview({ project, report, onBack, onEdit }) {
 
           <div className="text-sm mb-4 avoid-break">
             <div><strong>Date:</strong> {fmt(report.reportDate)}</div>
-            <div><strong>Report Week:</strong> {fmt(report.weekStart)} â {fmt(report.weekEnd)}</div>
+            <div><strong>Report Week:</strong> {fmt(report.weekStart)} – {fmt(report.weekEnd)}</div>
             <div className="mt-2"><strong>Project Name:</strong> {project.name}</div>
             <div><strong>Project Address:</strong> {project.address}</div>
           </div>
 
           <div className="mb-4 avoid-break">
-            <div className="font-bold text-slate-800 underline mb-1 text-sm">Benco Commercial â Project Contacts:</div>
+            <div className="font-bold text-slate-800 underline mb-1 text-sm">Benco Commercial – Project Contacts:</div>
             <div className="text-sm pl-4">
               {project.projectManager && <div><strong>Lead Project Manager:</strong> {project.projectManager}</div>}
               {project.superintendent && <div><strong>Superintendent:</strong> {project.superintendent}</div>}
@@ -1173,11 +1173,11 @@ function ReportPreview({ project, report, onBack, onEdit }) {
           )}
 
           <div className="page-break">
-            <PreviewSection title={`Completed This Week | ${fmtShort(report.weekStart)} â ${fmtShort(report.weekEnd)}`}>
+            <PreviewSection title={`Completed This Week | ${fmtShort(report.weekStart)} – ${fmtShort(report.weekEnd)}`}>
               {filteredCompleted.length > 0 ? <ul className="list-disc pl-6 text-sm space-y-1">{filteredCompleted.map((c, i) => <li key={i}>{c}</li>)}</ul> : <p className="text-sm italic text-slate-500">No items reported.</p>}
             </PreviewSection>
 
-            <PreviewSection title={`One Week Look-Ahead | ${fmtShort(addDays(report.weekEnd, 3))} â ${fmtShort(addDays(report.weekEnd, 7))}`}>
+            <PreviewSection title={`One Week Look-Ahead | ${fmtShort(addDays(report.weekEnd, 3))} – ${fmtShort(addDays(report.weekEnd, 7))}`}>
               {filteredLookAhead.length > 0 ? <ul className="list-disc pl-6 text-sm space-y-1">{filteredLookAhead.map((c, i) => <li key={i}>{c}</li>)}</ul> : <p className="text-sm italic text-slate-500">No items.</p>}
             </PreviewSection>
 
@@ -1216,12 +1216,12 @@ function ReportPreview({ project, report, onBack, onEdit }) {
 
           <div className="page-break">
             {report.weather && report.weather.length > 0 && (
-              <PreviewSection title={`Weekly Historical Weather â ${project.address.split(',').slice(-3, -1).join(',').trim() || 'Project Site'}`}>
+              <PreviewSection title={`Weekly Historical Weather – ${project.address.split(',').slice(-3, -1).join(',').trim() || 'Project Site'}`}>
                 <table className="w-full text-xs border-collapse">
                   <thead>
                     <tr className="bg-slate-700 text-white">
                       <th className="border border-slate-600 p-1" colSpan="2">Dates</th>
-                      <th className="border border-slate-600 p-1" colSpan="3">Temperature (Â°F)</th>
+                      <th className="border border-slate-600 p-1" colSpan="3">Temperature (°F)</th>
                       <th className="border border-slate-600 p-1" colSpan="3">Wind Speed (mph)</th>
                       <th className="border border-slate-600 p-1">Precipitation</th>
                     </tr>
