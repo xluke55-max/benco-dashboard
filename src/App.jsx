@@ -1,22 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
+import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
+import { db, onAuthChange, signInWithGoogle, signOutUser } from './firebase';
 import { Plus, Building2, FileText, Trash2, Edit2, Save, X, Printer, Upload, ArrowLeft, Eye, Copy, RefreshCw, Cloud, Settings, FolderOpen } from 'lucide-react';
 
 // Storage uses browser localStorage
 const storage = {
   async get(key) {
     try {
-      const v = localStorage.getItem('benco:' + key);
-      return v ? JSON.parse(v) : null;
-    } catch { return null; }
+      const encKey = encodeURIComponent(key);
+      const d = await getDoc(doc(db, 'kv', encKey));
+      return d.exists() ? d.data().value : null;
+    } catch (e) { console.error('Storage get error:', e); return null; }
   },
   async set(key, value) {
-    try { localStorage.setItem('benco:' + key, JSON.stringify(value)); return true; }
-    catch (e) { console.error('Storage error:', e); return false; }
+    try {
+      const encKey = encodeURIComponent(key);
+      await setDoc(doc(db, 'kv', encKey), { value });
+      return true;
+    } catch (e) { console.error('Storage set error:', e); return false; }
   },
   async delete(key) {
-    try { localStorage.removeItem('benco:' + key); return true; } catch { return false; }
+    try {
+      const encKey = encodeURIComponent(key);
+      await deleteDoc(doc(db, 'kv', encKey));
+      return true;
+    } catch (e) { return false; }
   },
 };
 
@@ -148,7 +158,46 @@ const DEFAULT_UTILITIES = [
   { utility: 'Internet', baseline: '', current: '', notes: '' },
 ];
 
-export default function App() {
+function LoginScreen() {
+  const [err, setErr] = useState(null);
+  const [busy, setBusy] = useState(false);
+  async function handleSignIn() {
+    setErr(null); setBusy(true);
+    try { await signInWithGoogle(); }
+    catch (e) { setErr(e.message || String(e)); setBusy(false); }
+  }
+  return (
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full text-center">
+        <h1 className="text-2xl font-bold mb-2 text-slate-800">Benco Weekly Report Dashboard</h1>
+        <p className="text-slate-600 mb-6">Sign in with your Google account to continue</p>
+        <button onClick={handleSignIn} disabled={busy} className="w-full bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-md font-medium disabled:opacity-50">
+          {busy ? 'Signing in…' : 'Sign in with Google'}
+        </button>
+        {err && <p className="mt-4 text-sm text-red-600">{err}</p>}
+      </div>
+    </div>
+  );
+}
+
+function AuthGate({ children }) {
+  const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+  useEffect(() => onAuthChange(u => { setUser(u); setAuthReady(true); }), []);
+  if (!authReady) return <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">Loading…</div>;
+  if (!user) return <LoginScreen />;
+  return (
+    <>
+      <div className="fixed top-2 right-4 z-50 no-print flex items-center gap-2 bg-white border border-slate-200 rounded-full px-3 py-1 shadow-sm">
+        <span className="text-xs text-slate-600 max-w-[200px] truncate">{user.email}</span>
+        <button onClick={signOutUser} className="text-xs text-orange-600 hover:text-orange-700 font-medium">Sign out</button>
+      </div>
+      {children}
+    </>
+  );
+}
+
+function AppInner() {
   const [view, setView] = useState('loading');
   const [projects, setProjects] = useState([]);
   const [activeProjectId, setActiveProjectId] = useState(null);
@@ -1277,5 +1326,13 @@ function RowTable({ title, rows }) {
         ))}</tbody>
       </table>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <AuthGate>
+      <AppInner />
+    </AuthGate>
   );
 }
