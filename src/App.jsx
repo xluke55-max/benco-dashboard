@@ -157,6 +157,16 @@ const DEFAULT_UTILITIES = [
   { utility: 'Gas', baseline: '', current: '', notes: '' },
   { utility: 'Internet', baseline: '', current: '', notes: '' },
 ];
+const DEFAULT_FINAL_INSPECTIONS = [
+  { inspection: 'Final Electrical', expected: '', current: '', notes: '' },
+  { inspection: 'Final Plumbing', expected: '', current: '', notes: '' },
+  { inspection: 'Final Mechanical', expected: '', current: '', notes: '' },
+  { inspection: 'Final Building', expected: '', current: '', notes: '' },
+  { inspection: 'Final Fire', expected: '', current: '', notes: '' },
+  { inspection: 'Final Life Safety', expected: '', current: '', notes: '' },
+  { inspection: 'Final Site', expected: '', current: '', notes: '' },
+  { inspection: 'Health Department', expected: '', current: '', notes: '' },
+];
 
 function AuthGate({ children }) {
   const [ready, setReady] = useState(false);
@@ -193,6 +203,7 @@ function AppInner() {
     const p = await storage.get(`project:${id}`);
     if (p) {
       if (!p.utilities) p.utilities = [...DEFAULT_UTILITIES];
+      if (!p.finalInspections) p.finalInspections = [...DEFAULT_FINAL_INSPECTIONS];
       setActiveProject(p);
       setActiveProjectId(id);
       setView('project');
@@ -388,7 +399,7 @@ function ProjectEditor({ project, onSave, onCancel }) {
     city: project.city || '',
     stateCode: project.stateCode || '',
     zipCode: project.zipCode || '',
-    utilities: (project.utilities && project.utilities.length > 0) ? project.utilities : [...DEFAULT_UTILITIES], milestones: (project.milestones && project.milestones.length > 0) ? project.milestones : [...DEFAULT_MILESTONES], longLeadItems: (project.longLeadItems && project.longLeadItems.length > 0) ? project.longLeadItems : [...DEFAULT_LONG_LEAD],
+    utilities: (project.utilities && project.utilities.length > 0) ? project.utilities : [...DEFAULT_UTILITIES], milestones: (project.milestones && project.milestones.length > 0) ? project.milestones : [...DEFAULT_MILESTONES], longLeadItems: (project.longLeadItems && project.longLeadItems.length > 0) ? project.longLeadItems : [...DEFAULT_LONG_LEAD], finalInspections: (project.finalInspections && project.finalInspections.length > 0) ? project.finalInspections : [...DEFAULT_FINAL_INSPECTIONS],
   } : {
     id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
     name: '', customerName: '',
@@ -398,6 +409,7 @@ function ProjectEditor({ project, onSave, onCancel }) {
     longLeadItems: [...DEFAULT_LONG_LEAD],
     milestones: [...DEFAULT_MILESTONES],
     utilities: [...DEFAULT_UTILITIES],
+    finalInspections: [...DEFAULT_FINAL_INSPECTIONS],
   });
   const [geocoding, setGeocoding] = useState(false);
   const [geoMsg, setGeoMsg] = useState('');
@@ -434,6 +446,7 @@ function ProjectEditor({ project, onSave, onCancel }) {
   function updateLLI(i, f, v) { const a = [...data.longLeadItems]; a[i] = { ...a[i], [f]: v }; setData({ ...data, longLeadItems: a }); }
   function updateMS(i, f, v) { const a = [...data.milestones]; a[i] = { ...a[i], [f]: v }; setData({ ...data, milestones: a }); }
   function updateUtil(i, f, v) { const a = [...data.utilities]; a[i] = { ...a[i], [f]: v }; setData({ ...data, utilities: a }); }
+  function updateFI(i, f, v) { const a = [...(data.finalInspections || DEFAULT_FINAL_INSPECTIONS)]; a[i] = { ...a[i], [f]: v }; setData({ ...data, finalInspections: a }); }
 
   function save() {
     if (!data.name.trim()) return alert('Project name required');
@@ -553,6 +566,24 @@ function ProjectEditor({ project, onSave, onCancel }) {
         </table>
         <button onClick={() => setData({ ...data, utilities: [...data.utilities, { utility: '', baseline: '', current: '', notes: '' }] })} className="mt-2 text-sm text-orange-600 hover:text-orange-700 flex items-center gap-1"><Plus size={14} /> Add Utility</button>
       </Section>
+
+      <Section title="Final Inspections" subtitle="Inspection tracker — expected vs current date; carries over to every report">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-100"><tr><th className="text-left p-2">Inspection</th><th className="text-left p-2 w-32">Expected</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
+          <tbody>
+            {(data.finalInspections || DEFAULT_FINAL_INSPECTIONS).map((fi, i) => (
+              <tr key={i} className="border-b border-slate-100">
+                <td className="p-1"><input value={fi.inspection} onChange={e => updateFI(i, 'inspection', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input type="date" value={fi.expected} onChange={e => updateFI(i, 'expected', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input type="date" value={fi.current} onChange={e => updateFI(i, 'current', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input value={fi.notes} onChange={e => updateFI(i, 'notes', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><button onClick={() => setData({ ...data, finalInspections: (data.finalInspections || DEFAULT_FINAL_INSPECTIONS).filter((_, x) => x !== i) })} className="text-slate-400 hover:text-red-600"><X size={14} /></button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <button onClick={() => setData({ ...data, finalInspections: [...(data.finalInspections || DEFAULT_FINAL_INSPECTIONS), { inspection: '', expected: '', current: '', notes: '' }] })} className="mt-2 text-sm text-orange-600 hover:text-orange-700 flex items-center gap-1"><Plus size={14} /> Add Inspection</button>
+      </Section>
     </div>
   );
 }
@@ -583,6 +614,7 @@ function ProjectDashboard({ project, onEdit, onNewReport, onViewReport, onEditRe
       completed: [''], lookAhead: [''],
       longLeadItems: project.longLeadItems.map(x => ({ ...x })),
       utilities: (project.utilities || DEFAULT_UTILITIES).map(x => ({ ...x })),
+      finalInspections: (project.finalInspections || DEFAULT_FINAL_INSPECTIONS).map(x => ({ ...x })),
       rfis: [], submittals: [], changeOrders: [], delayItems: [], ownerActionItems: [],
       photos: [], scheduleImages: [], weather: null,
       scheduleDelayDays: 0, includeSchedule: true,
@@ -607,6 +639,7 @@ function ProjectDashboard({ project, onEdit, onNewReport, onViewReport, onEditRe
       weather: null, photos: [], scheduleImages: [],
       lookAhead: r.lookAhead || [''], completed: [''],
       utilities: r.utilities || (project.utilities || DEFAULT_UTILITIES).map(x => ({ ...x })),
+      finalInspections: r.finalInspections || (project.finalInspections || DEFAULT_FINAL_INSPECTIONS).map(x => ({ ...x })),
     });
   }
 
@@ -675,6 +708,7 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
   const [r, setR] = useState({
     ...existing,
     utilities: existing.utilities || (project.utilities || DEFAULT_UTILITIES).map(x => ({ ...x })),
+    finalInspections: existing.finalInspections || (project.finalInspections || DEFAULT_FINAL_INSPECTIONS).map(x => ({ ...x })),
     scheduleImages: existing.scheduleImages || [],
   });
   const [fetchingWeather, setFetchingWeather] = useState(false);
@@ -735,6 +769,7 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
 
   function updateLLI(i, field, val) { const a = [...r.longLeadItems]; a[i] = { ...a[i], [field]: val }; update('longLeadItems', a); }
   function updateUtil(i, field, val) { const a = [...r.utilities]; a[i] = { ...a[i], [field]: val }; update('utilities', a); }
+  function updateFI(i, field, val) { const a = [...(r.finalInspections || [])]; a[i] = { ...a[i], [field]: val }; update('finalInspections', a); }
   function addRow(field, template) { update(field, [...r[field], { ...template, id: Date.now() + '' + Math.random() }]); }
   function updateRow(field, idx, key, val) { const a = [...r[field]]; a[idx] = { ...a[idx], [key]: val }; update(field, a); }
   function removeRow(field, idx) { update(field, r[field].filter((_, i) => i !== idx)); }
@@ -802,6 +837,24 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
           </tbody>
         </table>
         <button onClick={() => update('utilities', [...r.utilities, { utility: '', baseline: '', current: '', notes: '' }])} className="mt-2 text-sm text-orange-600 flex items-center gap-1"><Plus size={14} /> Add Utility</button>
+      </Section>
+
+      <Section title="Final Inspections" subtitle="Expected vs current inspection date — update statuses weekly">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-100"><tr><th className="text-left p-2">Inspection</th><th className="text-left p-2 w-32">Expected</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
+          <tbody>
+            {(r.finalInspections || []).map((fi, i) => (
+              <tr key={i} className="border-b border-slate-100">
+                <td className="p-1"><input value={fi.inspection} onChange={e => updateFI(i, 'inspection', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input type="date" value={fi.expected} onChange={e => updateFI(i, 'expected', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input type="date" value={fi.current} onChange={e => updateFI(i, 'current', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input value={fi.notes} onChange={e => updateFI(i, 'notes', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><button onClick={() => update('finalInspections', (r.finalInspections || []).filter((_, x) => x !== i))} className="text-slate-400 hover:text-red-600"><X size={14} /></button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <button onClick={() => update('finalInspections', [...(r.finalInspections || []), { inspection: '', expected: '', current: '', notes: '' }])} className="mt-2 text-sm text-orange-600 flex items-center gap-1"><Plus size={14} /> Add Inspection</button>
       </Section>
 
       <Section title="Weather" subtitle={project.lat ? `Auto-fetch enabled for ${project.address}` : 'Click Manual Entry below to fill in weather data'}>
@@ -1184,6 +1237,22 @@ function ReportPreview({ project, report, onBack, onEdit }) {
                       <td className="p-1.5 border border-slate-700">{u.baseline ? fmtShort(u.baseline) : ''}</td>
                       <td className="p-1.5 border border-slate-700">{u.current ? fmtShort(u.current) : ''}</td>
                       <td className="p-1.5 border border-slate-700">{u.notes}</td>
+                    </tr>
+                  ))}</tbody>
+                </table>
+              </PreviewSection>
+            )}
+
+            {has(report.finalInspections) && (
+              <PreviewSection title="Final Inspections">
+                <table className="w-full text-xs border-collapse">
+                  <thead><tr className="bg-slate-700 text-white"><th className="p-1.5 text-left border border-slate-600">Inspection</th><th className="p-1.5 text-left border border-slate-600">Expected</th><th className="p-1.5 text-left border border-slate-600">Current</th><th className="p-1.5 text-left border border-slate-600">Notes</th></tr></thead>
+                  <tbody>{report.finalInspections.map((fi, i) => (
+                    <tr key={i} className={i % 2 ? 'bg-slate-50' : ''}>
+                      <td className="p-1.5 border border-slate-700 font-semibold">{fi.inspection}</td>
+                      <td className="p-1.5 border border-slate-700">{fi.expected ? fmtShort(fi.expected) : ''}</td>
+                      <td className="p-1.5 border border-slate-700">{fi.current ? fmtShort(fi.current) : ''}</td>
+                      <td className="p-1.5 border border-slate-700">{fi.notes}</td>
                     </tr>
                   ))}</tbody>
                 </table>
