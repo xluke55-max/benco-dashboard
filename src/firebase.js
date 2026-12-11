@@ -20,6 +20,10 @@ export function signInWithGoogle() {
   return signInWithPopup(auth, provider);
 }
 
+export function signInAnon() {
+  return signInAnonymously(auth);
+}
+
 export function signOutUser() {
   return signOut(auth);
 }
