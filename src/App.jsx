@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
-import { db, onAuthChange, signInWithGoogle, signOutUser } from './firebase';
+import { db, onAuthChange, signInAnon } from './firebase';
 import { Plus, Building2, FileText, Trash2, Edit2, Save, X, Printer, Upload, ArrowLeft, Eye, Copy, RefreshCw, Cloud, Settings, FolderOpen } from 'lucide-react';
 
 // Storage uses browser localStorage
@@ -158,43 +158,20 @@ const DEFAULT_UTILITIES = [
   { utility: 'Internet', baseline: '', current: '', notes: '' },
 ];
 
-function LoginScreen() {
-  const [err, setErr] = useState(null);
-  const [busy, setBusy] = useState(false);
-  async function handleSignIn() {
-    setErr(null); setBusy(true);
-    try { await signInWithGoogle(); }
-    catch (e) { setErr(e.message || String(e)); setBusy(false); }
-  }
-  return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-      <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full text-center">
-        <h1 className="text-2xl font-bold mb-2 text-slate-800">Benco Weekly Report Dashboard</h1>
-        <p className="text-slate-600 mb-6">Sign in with your Google account to continue</p>
-        <button onClick={handleSignIn} disabled={busy} className="w-full bg-orange-600 hover:bg-orange-700 text-white px-6 py-3 rounded-md font-medium disabled:opacity-50">
-          {busy ? 'Signing in…' : 'Sign in with Google'}
-        </button>
-        {err && <p className="mt-4 text-sm text-red-600">{err}</p>}
-      </div>
-    </div>
-  );
-}
-
 function AuthGate({ children }) {
-  const [user, setUser] = useState(null);
-  const [authReady, setAuthReady] = useState(false);
-  useEffect(() => onAuthChange(u => { setUser(u); setAuthReady(true); }), []);
-  if (!authReady) return <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">Loading…</div>;
-  if (!user) return <LoginScreen />;
-  return (
-    <>
-      <div className="fixed top-2 right-4 z-50 no-print flex items-center gap-2 bg-white border border-slate-200 rounded-full px-3 py-1 shadow-sm">
-        <span className="text-xs text-slate-600 max-w-[200px] truncate">{user.email}</span>
-        <button onClick={signOutUser} className="text-xs text-orange-600 hover:text-orange-700 font-medium">Sign out</button>
-      </div>
-      {children}
-    </>
-  );
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const unsub = onAuthChange(async (u) => {
+      if (!u) {
+        try { await signInAnon(); } catch (e) { console.error('Anonymous sign-in failed:', e); }
+      } else {
+        setReady(true);
+      }
+    });
+    return unsub;
+  }, []);
+  if (!ready) return <div className="min-h-screen bg-slate-50 flex items-center justify-center text-slate-500">Loading…</div>;
+  return children;
 }
 
 function AppInner() {
