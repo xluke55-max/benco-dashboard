@@ -799,6 +799,28 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
         </div>
       </Section>
 
+      <Section title="Owner Critical Dates" subtitle="Update current dates and notes as the project progresses">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-100"><tr><th className="text-left p-2">Milestone</th><th className="text-left p-2 w-32">Baseline</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
+          <tbody>
+            {(r.milestones || []).map((m, i) => (
+              <tr key={i} className="border-b border-slate-100">
+                <td className="p-1"><input value={m.milestone} onChange={e => updateMS(i, 'milestone', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input type="date" value={m.baseline} onChange={e => updateMS(i, 'baseline', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input type="date" value={m.current} onChange={e => updateMS(i, 'current', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input value={m.notes} onChange={e => updateMS(i, 'notes', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><button onClick={() => update('milestones', (r.milestones || []).filter((_, x) => x !== i))} className="text-slate-400 hover:text-red-600"><X size={14} /></button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <button onClick={() => update('milestones', [...(r.milestones || []), { milestone: '', baseline: '', current: '', notes: '' }])} className="mt-2 text-sm text-orange-600 flex items-center gap-1"><Plus size={14} /> Add Milestone</button>
+        <label className="flex items-center gap-2 text-sm mt-4 pt-3 border-t border-slate-200">
+          <input type="checkbox" checked={r.includeSchedule} onChange={e => update('includeSchedule', e.target.checked)} />
+          Include schedule on Page 1 of report
+        </label>
+      </Section>
+
       <Section title="Completed This Week">
         <BulletList items={r.completed} onUpdate={(i, v) => updateList('completed', i, v)} onAdd={() => addToList('completed')} onRemove={i => removeFromList('completed', i)} placeholder="Describe a completed task…" />
       </Section>
@@ -947,27 +969,6 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
         )}
       </Section>
 
-      <Section title="Owner Critical Dates" subtitle="Update current dates and notes as the project progresses">
-        <table className="w-full text-sm">
-          <thead className="bg-slate-100"><tr><th className="text-left p-2">Milestone</th><th className="text-left p-2 w-32">Baseline</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
-          <tbody>
-            {(r.milestones || []).map((m, i) => (
-              <tr key={i} className="border-b border-slate-100">
-                <td className="p-1"><input value={m.milestone} onChange={e => updateMS(i, 'milestone', e.target.value)} className="input-sm" /></td>
-                <td className="p-1"><input type="date" value={m.baseline} onChange={e => updateMS(i, 'baseline', e.target.value)} className="input-sm" /></td>
-                <td className="p-1"><input type="date" value={m.current} onChange={e => updateMS(i, 'current', e.target.value)} className="input-sm" /></td>
-                <td className="p-1"><input value={m.notes} onChange={e => updateMS(i, 'notes', e.target.value)} className="input-sm" /></td>
-                <td className="p-1"><button onClick={() => update('milestones', (r.milestones || []).filter((_, x) => x !== i))} className="text-slate-400 hover:text-red-600"><X size={14} /></button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <button onClick={() => update('milestones', [...(r.milestones || []), { milestone: '', baseline: '', current: '', notes: '' }])} className="mt-2 text-sm text-orange-600 flex items-center gap-1"><Plus size={14} /> Add Milestone</button>
-        <label className="flex items-center gap-2 text-sm mt-4 pt-3 border-t border-slate-200">
-          <input type="checkbox" checked={r.includeSchedule} onChange={e => update('includeSchedule', e.target.checked)} />
-          Include schedule on Page 1 of report
-        </label>
-      </Section>
     </div>
   );
 }
