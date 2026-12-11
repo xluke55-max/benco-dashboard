@@ -615,6 +615,7 @@ function ProjectDashboard({ project, onEdit, onNewReport, onViewReport, onEditRe
       longLeadItems: project.longLeadItems.map(x => ({ ...x })),
       utilities: (project.utilities || DEFAULT_UTILITIES).map(x => ({ ...x })),
       finalInspections: (project.finalInspections || DEFAULT_FINAL_INSPECTIONS).map(x => ({ ...x })),
+      milestones: (project.milestones || DEFAULT_MILESTONES).map(x => ({ ...x })),
       rfis: [], submittals: [], changeOrders: [], delayItems: [], ownerActionItems: [],
       photos: [], scheduleImages: [], weather: null,
       scheduleDelayDays: 0, includeSchedule: true,
@@ -640,6 +641,7 @@ function ProjectDashboard({ project, onEdit, onNewReport, onViewReport, onEditRe
       lookAhead: r.lookAhead || [''], completed: [''],
       utilities: r.utilities || (project.utilities || DEFAULT_UTILITIES).map(x => ({ ...x })),
       finalInspections: r.finalInspections || (project.finalInspections || DEFAULT_FINAL_INSPECTIONS).map(x => ({ ...x })),
+      milestones: r.milestones || (project.milestones || DEFAULT_MILESTONES).map(x => ({ ...x })),
     });
   }
 
@@ -709,6 +711,7 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
     ...existing,
     utilities: existing.utilities || (project.utilities || DEFAULT_UTILITIES).map(x => ({ ...x })),
     finalInspections: existing.finalInspections || (project.finalInspections || DEFAULT_FINAL_INSPECTIONS).map(x => ({ ...x })),
+    milestones: existing.milestones || (project.milestones || DEFAULT_MILESTONES).map(x => ({ ...x })),
     scheduleImages: existing.scheduleImages || [],
   });
   const [fetchingWeather, setFetchingWeather] = useState(false);
@@ -770,6 +773,7 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
   function updateLLI(i, field, val) { const a = [...r.longLeadItems]; a[i] = { ...a[i], [field]: val }; update('longLeadItems', a); }
   function updateUtil(i, field, val) { const a = [...r.utilities]; a[i] = { ...a[i], [field]: val }; update('utilities', a); }
   function updateFI(i, field, val) { const a = [...(r.finalInspections || [])]; a[i] = { ...a[i], [field]: val }; update('finalInspections', a); }
+  function updateMS(i, field, val) { const a = [...(r.milestones || [])]; a[i] = { ...a[i], [field]: val }; update('milestones', a); }
   function addRow(field, template) { update(field, [...r[field], { ...template, id: Date.now() + '' + Math.random() }]); }
   function updateRow(field, idx, key, val) { const a = [...r[field]]; a[idx] = { ...a[idx], [key]: val }; update(field, a); }
   function removeRow(field, idx) { update(field, r[field].filter((_, i) => i !== idx)); }
@@ -943,8 +947,23 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
         )}
       </Section>
 
-      <Section title="Owner Critical Dates Schedule">
-        <label className="flex items-center gap-2 text-sm">
+      <Section title="Owner Critical Dates" subtitle="Update current dates and notes as the project progresses">
+        <table className="w-full text-sm">
+          <thead className="bg-slate-100"><tr><th className="text-left p-2">Milestone</th><th className="text-left p-2 w-32">Baseline</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
+          <tbody>
+            {(r.milestones || []).map((m, i) => (
+              <tr key={i} className="border-b border-slate-100">
+                <td className="p-1"><input value={m.milestone} onChange={e => updateMS(i, 'milestone', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input type="date" value={m.baseline} onChange={e => updateMS(i, 'baseline', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input type="date" value={m.current} onChange={e => updateMS(i, 'current', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><input value={m.notes} onChange={e => updateMS(i, 'notes', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><button onClick={() => update('milestones', (r.milestones || []).filter((_, x) => x !== i))} className="text-slate-400 hover:text-red-600"><X size={14} /></button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <button onClick={() => update('milestones', [...(r.milestones || []), { milestone: '', baseline: '', current: '', notes: '' }])} className="mt-2 text-sm text-orange-600 flex items-center gap-1"><Plus size={14} /> Add Milestone</button>
+        <label className="flex items-center gap-2 text-sm mt-4 pt-3 border-t border-slate-200">
           <input type="checkbox" checked={r.includeSchedule} onChange={e => update('includeSchedule', e.target.checked)} />
           Include schedule on Page 1 of report
         </label>
@@ -1186,11 +1205,11 @@ function ReportPreview({ project, report, onBack, onEdit }) {
             </div>
           </div>
 
-          {report.includeSchedule && project.milestones && project.milestones.length > 0 && (
+          {report.includeSchedule && (report.milestones || project.milestones) && (report.milestones || project.milestones).length > 0 && (
             <PreviewSection title="OWNER CRITICAL DATES" upper>
               <table className="w-full text-xs border-collapse">
                 <thead><tr className="bg-slate-700 text-white"><th className="border border-slate-600 p-1.5 text-left">Milestone</th><th className="border border-slate-600 p-1.5 text-left">Baseline</th><th className="border border-slate-600 p-1.5 text-left">Current</th><th className="border border-slate-600 p-1.5 text-left">Notes</th></tr></thead>
-                <tbody>{project.milestones.map((m, i) => (
+                <tbody>{(report.milestones || project.milestones).map((m, i) => (
                   <tr key={i} className={i % 2 ? 'bg-slate-50' : ''}>
                     <td className="border border-slate-700 p-1.5 font-semibold">{m.milestone}</td>
                     <td className="border border-slate-700 p-1.5">{m.baseline ? fmtShort(m.baseline) : ''}</td>
