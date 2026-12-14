@@ -1083,31 +1083,104 @@ function ReportPreview({ project, report, onBack, onEdit }) {
       document.body.appendChild(clone);
       clone.querySelectorAll('.schedule-page').forEach(el => el.remove());
       clone.querySelectorAll('.no-print').forEach(el => el.remove());
-      // Identify and remove the Project Photos section from the main clone so it renders on its own page
+      // Remove photos from clone — rendered separately below
       let photosCloneEl = null;
-      const cloneH2s = clone.querySelectorAll('h2');
-      for (const h2 of cloneH2s) {
+      for (const h2 of clone.querySelectorAll('h2')) {
         if (h2.textContent.trim().toLowerCase().includes('project photos')) {
           photosCloneEl = h2.closest('.page-break') || h2.closest('.avoid-break') || h2.parentElement;
           break;
         }
       }
       if (photosCloneEl) photosCloneEl.remove();
-      const canvas = await html2canvas(clone, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
-      document.body.removeChild(clone);
-      const imgW = availW;
-      const imgH = (canvas.height / canvas.width) * imgW;
-      const imgData = canvas.toDataURL('image/jpeg', 0.92);
-      let heightLeft = imgH;
-      let position = 0;
-      pdf.addImage(imgData, 'JPEG', margin, margin, imgW, imgH);
-      heightLeft -= availH;
-      while (heightLeft > 0) {
-        position = heightLeft - imgH;
-        pdf.addPage();
-        pdf.addImage(imgData, 'JPEG', margin, position + margin, imgW, imgH);
-        heightLeft -= availH;
+
+      // Build a flat list of section-level nodes from the printable-report.
+      // Children of .printable-report include header blocks, PreviewSections, and .page-break wrappers
+      // whose children should be flattened to the same level.
+      const reportDiv = clone.querySelector('.printable-report');
+      if (!reportDiv) throw new Error('printable-report not found');
+      const flatNodes = [];
+      for (const child of Array.from(reportDiv.children)) {
+        if (child.classList && child.classList.contains('page-break')) {
+          for (const sub of Array.from(child.children)) flatNodes.push(sub);
+        } else {
+          flatNodes.push(child);
+        }
       }
+
+      // Group consecutive 'small' header nodes (everything before the first PreviewSection — i.e. not .mb-4)
+      // together so the header renders as one unit. PreviewSections render as .mb-4 wrappers.
+      const sections = [];
+      let headerGroup = [];
+      for (const node of flatNodes) {
+        const isPreviewSection = node.classList && node.classList.contains('mb-4') && node.querySelector('h2');
+        if (isPreviewSection) {
+          if (headerGroup.length) {
+            const wrap = document.createElement('div');
+            wrap.style.width = printArea.offsetWidth + 'px';
+            wrap.style.background = '#ffffff';
+            headerGroup.forEach(n => wrap.appendChild(n));
+            sections.push(wrap);
+            headerGroup = [];
+          }
+          sections.push(node);
+        } else {
+          headerGroup.push(node);
+        }
+      }
+      if (headerGroup.length) {
+        const wrap = document.createElement('div');
+        wrap.style.width = printArea.offsetWidth + 'px';
+        wrap.style.background = '#ffffff';
+        headerGroup.forEach(n => wrap.appendChild(n));
+        sections.push(wrap);
+      }
+
+      // Render each section to its own canvas, then place with page-break awareness.
+      let currentY = margin;
+      let pageIsEmpty = true;
+      const renderHost = document.createElement('div');
+      renderHost.style.position = 'absolute';
+      renderHost.style.left = '-9999px';
+      renderHost.style.top = '0';
+      renderHost.style.background = '#ffffff';
+      renderHost.style.width = printArea.offsetWidth + 'px';
+      document.body.appendChild(renderHost);
+
+      for (const section of sections) {
+        // Attach section to the render host (section was detached from reportDiv when we flattened)
+        renderHost.appendChild(section);
+        const sectionCanvas = await html2canvas(section, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+        renderHost.removeChild(section);
+
+        const sImgH = (sectionCanvas.height / sectionCanvas.width) * availW;
+        const sImgData = sectionCanvas.toDataURL('image/jpeg', 0.92);
+
+        if (sImgH > availH) {
+          // Section itself is bigger than one page — needs slicing.
+          if (!pageIsEmpty) { pdf.addPage(); currentY = margin; pageIsEmpty = true; }
+          const slices = Math.ceil(sImgH / availH);
+          let topY = margin;
+          for (let s = 0; s < slices; s++) {
+            if (s > 0) { pdf.addPage(); topY = margin; }
+            pdf.addImage(sImgData, 'JPEG', margin, topY - s * availH, availW, sImgH);
+          }
+          const usedOnLast = sImgH - (slices - 1) * availH;
+          currentY = margin + usedOnLast;
+          pageIsEmpty = false;
+          continue;
+        }
+
+        if (!pageIsEmpty && currentY + sImgH > pageH - margin + 0.01) {
+          pdf.addPage();
+          currentY = margin;
+          pageIsEmpty = true;
+        }
+        pdf.addImage(sImgData, 'JPEG', margin, currentY, availW, sImgH);
+        currentY += sImgH;
+        pageIsEmpty = false;
+      }
+      document.body.removeChild(renderHost);
+      document.body.removeChild(clone);
       // Render Project Photos as its own portrait page(s)
       let photosLiveEl = null;
       const liveH2s = printArea.querySelectorAll('h2');
@@ -1372,7 +1445,9 @@ function ReportPreview({ project, report, onBack, onEdit }) {
               <div className="grid grid-cols-2 gap-4">
                 {report.photos.map(p => (
                   <div key={p.id} className="avoid-break">
-                    <img src={p.url || p.data} alt="" crossOrigin="anonymous" className="w-full" />
+                    <div className="w-full overflow-hidden bg-slate-100" style={{aspectRatio: '4 / 3'}}>
+                      <img src={p.url || p.data} alt="" crossOrigin="anonymous" className="w-full h-full object-cover" />
+                    </div>
                     {p.caption && <div className="font-semibold text-sm mt-1">{p.caption}</div>}
                   </div>
                 ))}
