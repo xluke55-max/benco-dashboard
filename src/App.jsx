@@ -1134,7 +1134,11 @@ function ReportPreview({ project, report, onBack, onEdit }) {
       for (const section of flatNodes) {
         const rect = section.getBoundingClientRect();
         if (rect.width < 1 || rect.height < 1) continue;
+        // Add bottom padding so font descenders (g, p, y, Q) in the last text line aren't clipped
+        const origPB = section.style.paddingBottom;
+        section.style.paddingBottom = (parseFloat(getComputedStyle(section).paddingBottom) || 0) + 6 + 'px';
         const sectionCanvas = await html2canvas(section, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+        section.style.paddingBottom = origPB;
         if (!sectionCanvas.width || !sectionCanvas.height) continue;
 
         const sImgH = (sectionCanvas.height / sectionCanvas.width) * availW;
