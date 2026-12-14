@@ -1107,52 +1107,15 @@ function ReportPreview({ project, report, onBack, onEdit }) {
         }
       }
 
-      // Group consecutive 'small' header nodes (everything before the first PreviewSection — i.e. not .mb-4)
-      // together so the header renders as one unit. PreviewSections render as .mb-4 wrappers.
-      const sections = [];
-      let headerGroup = [];
-      for (const node of flatNodes) {
-        const isPreviewSection = node.classList && node.classList.contains('mb-4') && node.querySelector('h2');
-        if (isPreviewSection) {
-          if (headerGroup.length) {
-            const wrap = document.createElement('div');
-            wrap.style.width = printArea.offsetWidth + 'px';
-            wrap.style.background = '#ffffff';
-            headerGroup.forEach(n => wrap.appendChild(n));
-            sections.push(wrap);
-            headerGroup = [];
-          }
-          sections.push(node);
-        } else {
-          headerGroup.push(node);
-        }
-      }
-      if (headerGroup.length) {
-        const wrap = document.createElement('div');
-        wrap.style.width = printArea.offsetWidth + 'px';
-        wrap.style.background = '#ffffff';
-        headerGroup.forEach(n => wrap.appendChild(n));
-        sections.push(wrap);
-      }
-
-      // Render each section to its own canvas, then place with page-break awareness.
+      // Render each node IN PLACE (inside the cloned .printable-report) so inherited styles
+      // like font-family stay correct. Then place each one with page-break awareness.
       let currentY = margin;
       let pageIsEmpty = true;
-      const renderHost = document.createElement('div');
-      renderHost.style.position = 'absolute';
-      renderHost.style.left = '-9999px';
-      renderHost.style.top = '0';
-      renderHost.style.background = '#ffffff';
-      renderHost.style.width = printArea.offsetWidth + 'px';
-      document.body.appendChild(renderHost);
 
-      for (const section of sections) {
-        // Attach section to the render host (section was detached from reportDiv when we flattened)
-        renderHost.appendChild(section);
+      for (const section of flatNodes) {
         const rect = section.getBoundingClientRect();
-        if (rect.width < 1 || rect.height < 1) { renderHost.removeChild(section); continue; }
+        if (rect.width < 1 || rect.height < 1) continue;
         const sectionCanvas = await html2canvas(section, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
-        renderHost.removeChild(section);
         if (!sectionCanvas.width || !sectionCanvas.height) continue;
 
         const sImgH = (sectionCanvas.height / sectionCanvas.width) * availW;
@@ -1182,7 +1145,6 @@ function ReportPreview({ project, report, onBack, onEdit }) {
         currentY += sImgH;
         pageIsEmpty = false;
       }
-      document.body.removeChild(renderHost);
       document.body.removeChild(clone);
       // Render Project Photos as its own portrait page(s)
       let photosLiveEl = null;
