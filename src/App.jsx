@@ -242,13 +242,22 @@ function AppInner() {
         {view === 'project' && activeProject && <ProjectDashboard project={activeProject} onEdit={() => setView('edit-project')} onNewReport={(r) => { setActiveReport(r); setView('new-report'); }} onViewReport={(r) => { setActiveReport(r); setView('view-report'); }} onEditReport={(r) => { setActiveReport(r); setView('new-report'); }} />}
         {view === 'new-report' && activeProject && (
           <ReportEditor project={activeProject} existing={activeReport} onSave={async (report) => {
-            const idx = await storage.get(`reports-idx:${activeProject.id}`) || [];
-            const filtered = idx.filter(r => r.id !== report.id);
-            filtered.push({ id: report.id, weekStart: report.weekStart, weekEnd: report.weekEnd, reportDate: report.reportDate });
-            filtered.sort((a, b) => b.weekEnd.localeCompare(a.weekEnd));
-            await storage.set(`reports-idx:${activeProject.id}`, filtered);
-            await storage.set(`report:${activeProject.id}:${report.id}`, report);
-            setActiveReport(report); setView('view-report');
+            try {
+              // Write the full report document FIRST so a failure here never leaves an orphan index entry.
+              const ok = await storage.set(`report:${activeProject.id}:${report.id}`, report);
+              if (!ok) throw new Error('Report write returned false');
+              const idx = await storage.get(`reports-idx:${activeProject.id}`) || [];
+              const filtered = idx.filter(r => r.id !== report.id);
+              filtered.push({ id: report.id, weekStart: report.weekStart, weekEnd: report.weekEnd, reportDate: report.reportDate });
+              filtered.sort((a, b) => b.weekEnd.localeCompare(a.weekEnd));
+              await storage.set(`reports-idx:${activeProject.id}`, filtered);
+              setActiveReport(report); setView('view-report');
+            } catch (e) {
+              const msg = (e && e.message) || String(e);
+              const sizeNote = /size|too large|exceeded|maximum|1 ?MB|1048576/i.test(msg) ? '\n\nThe report exceeded Firestore\'s 1MB document size cap — try removing some photos or schedule images and saving again.' : '';
+              alert('Save failed: ' + msg + sizeNote);
+              console.error('Report save failed:', e);
+            }
           }} onCancel={() => setView('project')} />
         )}
         {view === 'view-report' && activeProject && activeReport && <ReportPreview project={activeProject} report={activeReport} onBack={() => setView('project')} onEdit={() => setView('new-report')} />}
@@ -645,8 +654,21 @@ function ProjectDashboard({ project, onEdit, onNewReport, onViewReport, onEditRe
     });
   }
 
-  async function viewReport(rs) { const r = await storage.get(`report:${project.id}:${rs.id}`); if (r) onViewReport(r); }
-  async function editReport(rs) { const r = await storage.get(`report:${project.id}:${rs.id}`); if (r) onEditReport(r); }
+  async function pruneOrphan(rs) {
+    const idx = await storage.get(`reports-idx:${project.id}`) || [];
+    const filtered = idx.filter(x => x.id !== rs.id);
+    await storage.set(`reports-idx:${project.id}`, filtered);
+    setReports(filtered);
+    alert('That report could not be opened — it looks like it was never saved completely (common cause: the report exceeded Firestore\'s 1MB size cap when photos were added). The ghost entry has been removed from the list.');
+  }
+  async function viewReport(rs) {
+    const r = await storage.get(`report:${project.id}:${rs.id}`);
+    if (r) onViewReport(r); else pruneOrphan(rs);
+  }
+  async function editReport(rs) {
+    const r = await storage.get(`report:${project.id}:${rs.id}`);
+    if (r) onEditReport(r); else pruneOrphan(rs);
+  }
   async function deleteReport(rs) {
     if (!confirm(`Delete report for week of ${fmt(rs.weekStart)}?`)) return;
     await storage.delete(`report:${project.id}:${rs.id}`);
