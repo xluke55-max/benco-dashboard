@@ -1127,6 +1127,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
 
       // Render each node IN PLACE (inside the cloned .printable-report) so inherited styles
       // like font-family stay correct. Then place each one with page-break awareness.
+      const SECTION_GAP = 0.12; // in inches; compensates for the mb-4 spacing lost when each section is rendered individually
       let currentY = margin;
       let pageIsEmpty = true;
 
@@ -1160,7 +1161,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
           pageIsEmpty = true;
         }
         pdf.addImage(sImgData, 'JPEG', margin, currentY, availW, sImgH);
-        currentY += sImgH;
+        currentY += sImgH + SECTION_GAP;
         pageIsEmpty = false;
       }
       document.body.removeChild(clone);
