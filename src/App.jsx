@@ -3,6 +3,7 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { db, onAuthChange, signInAnon } from './firebase';
+import { uploadToCloudinary } from './cloudinary';
 import { Plus, Building2, FileText, Trash2, Edit2, Save, X, Printer, Upload, ArrowLeft, Eye, Copy, RefreshCw, Cloud, Settings, FolderOpen } from 'lucide-react';
 
 // Storage uses browser localStorage
@@ -769,27 +770,37 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
   async function handlePhotos(e) {
     const files = Array.from(e.target.files || []);
     const newPhotos = [];
+    const failed = [];
     for (const f of files) {
       try {
-        const data = await compressImage(f, 1000, 0.7);
-        newPhotos.push({ id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), data, caption: '' });
-      } catch {}
+        const url = await uploadToCloudinary(f);
+        newPhotos.push({ id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url, caption: '' });
+      } catch (err) {
+        console.error('Photo upload failed:', err);
+        failed.push(f.name);
+      }
     }
     update('photos', [...r.photos, ...newPhotos]);
     e.target.value = '';
+    if (failed.length) alert('Failed to upload: ' + failed.join(', '));
   }
 
   async function handleScheduleUpload(e) {
     const files = Array.from(e.target.files || []);
     const newImgs = [];
+    const failed = [];
     for (const f of files) {
       try {
-        const data = await compressImage(f, 1600, 0.85);
-        newImgs.push({ id: 'sch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), data });
-      } catch {}
+        const url = await uploadToCloudinary(f);
+        newImgs.push({ id: 'sch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url });
+      } catch (err) {
+        console.error('Schedule upload failed:', err);
+        failed.push(f.name);
+      }
     }
     update('scheduleImages', [...(r.scheduleImages || []), ...newImgs]);
     e.target.value = '';
+    if (failed.length) alert('Failed to upload: ' + failed.join(', '));
   }
 
   function updateLLI(i, field, val) { const a = [...r.longLeadItems]; a[i] = { ...a[i], [field]: val }; update('longLeadItems', a); }
@@ -961,7 +972,7 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
             {r.photos.map((p, i) => (
               <div key={p.id} className="border border-slate-200 rounded-md overflow-hidden bg-white">
                 <div className="relative">
-                  <img src={p.data} alt="" className="w-full h-32 object-cover" />
+                  <img src={p.url || p.data} alt="" crossOrigin="anonymous" className="w-full h-32 object-cover" />
                   <button onClick={() => update('photos', r.photos.filter((_, x) => x !== i))} className="absolute top-1 right-1 bg-white/90 hover:bg-white p-1 rounded shadow"><X size={12} /></button>
                 </div>
                 <input value={p.caption} onChange={e => { const ph = [...r.photos]; ph[i] = { ...ph[i], caption: e.target.value }; update('photos', ph); }} placeholder="Caption" className="w-full text-xs p-2 border-t border-slate-200 outline-none" />
@@ -984,7 +995,7 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
                   <span>Page {i + 1}</span>
                   <button onClick={() => update('scheduleImages', r.scheduleImages.filter((_, x) => x !== i))} className="text-slate-400 hover:text-red-600"><X size={12} /></button>
                 </div>
-                <img src={img.data} alt={`Schedule page ${i + 1}`} className="w-full max-h-48 object-contain bg-white" />
+                <img src={img.url || img.data} alt={`Schedule page ${i + 1}`} crossOrigin="anonymous" className="w-full max-h-48 object-contain bg-white" />
               </div>
             ))}
           </div>
@@ -1361,7 +1372,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
               <div className="grid grid-cols-2 gap-4">
                 {report.photos.map(p => (
                   <div key={p.id} className="avoid-break">
-                    <img src={p.data} alt="" className="w-full" />
+                    <img src={p.url || p.data} alt="" crossOrigin="anonymous" className="w-full" />
                     {p.caption && <div className="font-semibold text-sm mt-1">{p.caption}</div>}
                   </div>
                 ))}
@@ -1372,7 +1383,7 @@ function ReportPreview({ project, report, onBack, onEdit }) {
           {report.scheduleImages && report.scheduleImages.length > 0 && report.scheduleImages.map((img, i) => (
             <div key={img.id} className="page-break schedule-page">
               
-              <img src={img.data} alt={`Schedule page ${i + 1}`} className="w-full" />
+              <img src={img.url || img.data} alt={`Schedule page ${i + 1}`} crossOrigin="anonymous" className="w-full" />
             </div>
           ))}
 
