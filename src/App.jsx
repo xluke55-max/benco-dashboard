@@ -3,7 +3,7 @@ import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { doc, getDoc, setDoc, deleteDoc } from 'firebase/firestore';
 import { db, onAuthChange, signInAnon } from './firebase';
-import { uploadToCloudinary } from './cloudinary';
+import { uploadToCloudinary, cloudinaryPdfPageUrl } from './cloudinary';
 import { Plus, Building2, FileText, Trash2, Edit2, Save, X, Printer, Upload, ArrowLeft, Eye, Copy, RefreshCw, Cloud, Settings, FolderOpen } from 'lucide-react';
 
 // Storage uses browser localStorage
@@ -773,7 +773,7 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
     const failed = [];
     for (const f of files) {
       try {
-        const url = await uploadToCloudinary(f);
+        const { url } = await uploadToCloudinary(f);
         newPhotos.push({ id: 'ph_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url, caption: '' });
       } catch (err) {
         console.error('Photo upload failed:', err);
@@ -791,8 +791,26 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
     const failed = [];
     for (const f of files) {
       try {
-        const url = await uploadToCloudinary(f);
-        newImgs.push({ id: 'sch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), url });
+        const { url, format, pages } = await uploadToCloudinary(f);
+        if (format === 'pdf' && pages > 1) {
+          // Fan out each PDF page as its own schedule image.
+          for (let p = 1; p <= pages; p++) {
+            newImgs.push({
+              id: 'sch_' + Date.now() + '_' + p + '_' + Math.random().toString(36).slice(2, 6),
+              url: cloudinaryPdfPageUrl(url, p),
+            });
+          }
+        } else if (format === 'pdf') {
+          newImgs.push({
+            id: 'sch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            url: cloudinaryPdfPageUrl(url, 1),
+          });
+        } else {
+          newImgs.push({
+            id: 'sch_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+            url,
+          });
+        }
       } catch (err) {
         console.error('Schedule upload failed:', err);
         failed.push(f.name);
@@ -982,10 +1000,10 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
         )}
       </Section>
 
-      <Section title="Project Schedule" subtitle="Upload images of the full project schedule — appears at the end of the report">
+      <Section title="Project Schedule" subtitle="Upload images or a PDF of the full project schedule — appears at the end of the report. Each PDF page becomes its own landscape page.">
         <label className="cursor-pointer inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 px-3 py-2 rounded-md text-sm">
           <Upload size={14} /> Upload Schedule Pages
-          <input type="file" accept="image/*" multiple onChange={handleScheduleUpload} className="hidden" />
+          <input type="file" accept="image/*,application/pdf" multiple onChange={handleScheduleUpload} className="hidden" />
         </label>
         {r.scheduleImages && r.scheduleImages.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3">
