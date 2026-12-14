@@ -1149,8 +1149,11 @@ function ReportPreview({ project, report, onBack, onEdit }) {
       for (const section of sections) {
         // Attach section to the render host (section was detached from reportDiv when we flattened)
         renderHost.appendChild(section);
+        const rect = section.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) { renderHost.removeChild(section); continue; }
         const sectionCanvas = await html2canvas(section, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
         renderHost.removeChild(section);
+        if (!sectionCanvas.width || !sectionCanvas.height) continue;
 
         const sImgH = (sectionCanvas.height / sectionCanvas.width) * availW;
         const sImgData = sectionCanvas.toDataURL('image/jpeg', 0.92);
