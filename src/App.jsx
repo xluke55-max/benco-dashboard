@@ -1179,7 +1179,12 @@ function ReportPreview({ project, report, onBack, onEdit }) {
         }
       }
       if (photosLiveEl) {
+        // Pad bottom so descenders of the last caption aren't clipped
+        const _origPB = photosLiveEl.style.paddingBottom;
+        const _csPB = parseFloat(getComputedStyle(photosLiveEl).paddingBottom) || 0;
+        photosLiveEl.style.paddingBottom = (_csPB + 8) + 'px';
         const photosCanvas = await html2canvas(photosLiveEl, { scale: 2, useCORS: true, backgroundColor: '#ffffff', logging: false });
+        photosLiveEl.style.paddingBottom = _origPB;
         const pImgW = availW;
         const pImgH = (photosCanvas.height / photosCanvas.width) * pImgW;
         const pImgData = photosCanvas.toDataURL('image/jpeg', 0.92);
@@ -1419,11 +1424,11 @@ function ReportPreview({ project, report, onBack, onEdit }) {
               <RowTable title="Change Orders" rows={report.changeOrders} /></PreviewSection>}
 
             <PreviewSection title="Items Impacting / Delaying Project Schedule">
-              {filteredDelays.length > 0 ? <ol className="list-decimal pl-6 text-sm space-y-1">{filteredDelays.map((d, i) => <li key={i}>{d}</li>)}</ol> : <p className="text-sm italic text-slate-500">None.</p>}
+              {filteredDelays.length > 0 ? <div className="text-sm space-y-1">{filteredDelays.map((d, i) => <div key={i} className="flex gap-2"><span className="flex-shrink-0 w-5">{i + 1}.</span><span className="flex-1">{d}</span></div>)}</div> : <p className="text-sm italic text-slate-500">None.</p>}
             </PreviewSection>
 
             <PreviewSection title="Owner Action Items">
-              {filteredOwnerActions.length > 0 ? <ol className="list-decimal pl-6 text-sm space-y-1">{filteredOwnerActions.map((d, i) => <li key={i}>{d}</li>)}</ol> : <p className="text-sm">1. None at this time</p>}
+              {filteredOwnerActions.length > 0 ? <div className="text-sm space-y-1">{filteredOwnerActions.map((d, i) => <div key={i} className="flex gap-2"><span className="flex-shrink-0 w-5">{i + 1}.</span><span className="flex-1">{d}</span></div>)}</div> : <div className="text-sm flex gap-2"><span className="flex-shrink-0 w-5">1.</span><span className="flex-1">None at this time</span></div>}
             </PreviewSection>
           </div>
 
