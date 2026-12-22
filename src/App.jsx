@@ -158,16 +158,28 @@ const DEFAULT_UTILITIES = [
   { utility: 'Gas', baseline: '', current: '', notes: '' },
   { utility: 'Internet', baseline: '', current: '', notes: '' },
 ];
+const INSPECTION_STATUS_OPTIONS = ['Not Scheduled', 'Scheduled', 'Passed', 'Failed'];
 const DEFAULT_FINAL_INSPECTIONS = [
-  { inspection: 'Final Electrical', expected: '', current: '', notes: '' },
-  { inspection: 'Final Plumbing', expected: '', current: '', notes: '' },
-  { inspection: 'Final Mechanical', expected: '', current: '', notes: '' },
-  { inspection: 'Final Building', expected: '', current: '', notes: '' },
-  { inspection: 'Final Fire', expected: '', current: '', notes: '' },
-  { inspection: 'Final Life Safety', expected: '', current: '', notes: '' },
-  { inspection: 'Final Site', expected: '', current: '', notes: '' },
-  { inspection: 'Health Department', expected: '', current: '', notes: '' },
+  { inspection: 'Final Electrical', expected: '', current: '', status: 'Not Scheduled', notes: '' },
+  { inspection: 'Final Plumbing', expected: '', current: '', status: 'Not Scheduled', notes: '' },
+  { inspection: 'Final Mechanical', expected: '', current: '', status: 'Not Scheduled', notes: '' },
+  { inspection: 'Final Building', expected: '', current: '', status: 'Not Scheduled', notes: '' },
+  { inspection: 'Final Fire', expected: '', current: '', status: 'Not Scheduled', notes: '' },
+  { inspection: 'Final Life Safety', expected: '', current: '', status: 'Not Scheduled', notes: '' },
+  { inspection: 'Final Site', expected: '', current: '', status: 'Not Scheduled', notes: '' },
+  { inspection: 'Health Department', expected: '', current: '', status: 'Not Scheduled', notes: '' },
 ];
+
+function inspectionStatusBadge(status) {
+  const colors = {
+    'Passed': { bg: '#dcfce7', fg: '#166534' },
+    'Failed': { bg: '#fee2e2', fg: '#991b1b' },
+    'Scheduled': { bg: '#dbeafe', fg: '#1e40af' },
+    'Not Scheduled': { bg: '#f1f5f9', fg: '#475569' },
+  };
+  const c = colors[status] || { bg: 'transparent', fg: '#1a1a1a' };
+  return { style: { background: c.bg, color: c.fg, padding: '2px 8px', borderRadius: '3px', fontWeight: 600, fontSize: '10px', display: 'inline-block' }, text: status || 'Not Scheduled' };
+}
 
 function AuthGate({ children }) {
   const [ready, setReady] = useState(false);
@@ -579,20 +591,21 @@ function ProjectEditor({ project, onSave, onCancel }) {
 
       <Section title="Final Inspections" subtitle="Inspection tracker — expected vs current date; carries over to every report">
         <table className="w-full text-sm">
-          <thead className="bg-slate-100"><tr><th className="text-left p-2">Inspection</th><th className="text-left p-2 w-32">Expected</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
+          <thead className="bg-slate-100"><tr><th className="text-left p-2">Inspection</th><th className="text-left p-2 w-32">Expected</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2 w-36">Status</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
           <tbody>
             {(data.finalInspections || DEFAULT_FINAL_INSPECTIONS).map((fi, i) => (
               <tr key={i} className="border-b border-slate-100">
                 <td className="p-1"><input value={fi.inspection} onChange={e => updateFI(i, 'inspection', e.target.value)} className="input-sm" /></td>
                 <td className="p-1"><input type="date" value={fi.expected} onChange={e => updateFI(i, 'expected', e.target.value)} className="input-sm" /></td>
                 <td className="p-1"><input type="date" value={fi.current} onChange={e => updateFI(i, 'current', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><select value={fi.status || 'Not Scheduled'} onChange={e => updateFI(i, 'status', e.target.value)} className="input-sm">{INSPECTION_STATUS_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}</select></td>
                 <td className="p-1"><input value={fi.notes} onChange={e => updateFI(i, 'notes', e.target.value)} className="input-sm" /></td>
                 <td className="p-1"><button onClick={() => setData({ ...data, finalInspections: (data.finalInspections || DEFAULT_FINAL_INSPECTIONS).filter((_, x) => x !== i) })} className="text-slate-400 hover:text-red-600"><X size={14} /></button></td>
               </tr>
             ))}
           </tbody>
         </table>
-        <button onClick={() => setData({ ...data, finalInspections: [...(data.finalInspections || DEFAULT_FINAL_INSPECTIONS), { inspection: '', expected: '', current: '', notes: '' }] })} className="mt-2 text-sm text-orange-600 hover:text-orange-700 flex items-center gap-1"><Plus size={14} /> Add Inspection</button>
+        <button onClick={() => setData({ ...data, finalInspections: [...(data.finalInspections || DEFAULT_FINAL_INSPECTIONS), { inspection: '', expected: '', current: '', status: 'Not Scheduled', notes: '' }] })} className="mt-2 text-sm text-orange-600 hover:text-orange-700 flex items-center gap-1"><Plus size={14} /> Add Inspection</button>
       </Section>
     </div>
   );
@@ -918,20 +931,21 @@ function ReportEditor({ project, existing, onSave, onCancel }) {
 
       <Section title="Final Inspections" subtitle="Expected vs current inspection date — update statuses weekly">
         <table className="w-full text-sm">
-          <thead className="bg-slate-100"><tr><th className="text-left p-2">Inspection</th><th className="text-left p-2 w-32">Expected</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
+          <thead className="bg-slate-100"><tr><th className="text-left p-2">Inspection</th><th className="text-left p-2 w-32">Expected</th><th className="text-left p-2 w-32">Current</th><th className="text-left p-2 w-36">Status</th><th className="text-left p-2">Notes</th><th className="w-8"></th></tr></thead>
           <tbody>
             {(r.finalInspections || []).map((fi, i) => (
               <tr key={i} className="border-b border-slate-100">
                 <td className="p-1"><input value={fi.inspection} onChange={e => updateFI(i, 'inspection', e.target.value)} className="input-sm" /></td>
                 <td className="p-1"><input type="date" value={fi.expected} onChange={e => updateFI(i, 'expected', e.target.value)} className="input-sm" /></td>
                 <td className="p-1"><input type="date" value={fi.current} onChange={e => updateFI(i, 'current', e.target.value)} className="input-sm" /></td>
+                <td className="p-1"><select value={fi.status || 'Not Scheduled'} onChange={e => updateFI(i, 'status', e.target.value)} className="input-sm">{INSPECTION_STATUS_OPTIONS.map(o => <option key={o} value={o}>{o}</option>)}</select></td>
                 <td className="p-1"><input value={fi.notes} onChange={e => updateFI(i, 'notes', e.target.value)} className="input-sm" /></td>
                 <td className="p-1"><button onClick={() => update('finalInspections', (r.finalInspections || []).filter((_, x) => x !== i))} className="text-slate-400 hover:text-red-600"><X size={14} /></button></td>
               </tr>
             ))}
           </tbody>
         </table>
-        <button onClick={() => update('finalInspections', [...(r.finalInspections || []), { inspection: '', expected: '', current: '', notes: '' }])} className="mt-2 text-sm text-orange-600 flex items-center gap-1"><Plus size={14} /> Add Inspection</button>
+        <button onClick={() => update('finalInspections', [...(r.finalInspections || []), { inspection: '', expected: '', current: '', status: 'Not Scheduled', notes: '' }])} className="mt-2 text-sm text-orange-600 flex items-center gap-1"><Plus size={14} /> Add Inspection</button>
       </Section>
 
       <Section title="Weather" subtitle={project.lat ? `Auto-fetch enabled for ${project.address}` : 'Click Manual Entry below to fill in weather data'}>
@@ -1365,15 +1379,18 @@ function ReportPreview({ project, report, onBack, onEdit }) {
             {has(report.finalInspections) && (
               <PreviewSection title="Final Inspections">
                 <table className="w-full text-xs border-collapse">
-                  <thead><tr className="bg-slate-700 text-white"><th className="p-1.5 text-left border border-slate-600">Inspection</th><th className="p-1.5 text-left border border-slate-600">Expected</th><th className="p-1.5 text-left border border-slate-600">Current</th><th className="p-1.5 text-left border border-slate-600">Notes</th></tr></thead>
-                  <tbody>{report.finalInspections.map((fi, i) => (
+                  <thead><tr className="bg-slate-700 text-white"><th className="p-1.5 text-left border border-slate-600">Inspection</th><th className="p-1.5 text-left border border-slate-600">Expected</th><th className="p-1.5 text-left border border-slate-600">Current</th><th className="p-1.5 text-left border border-slate-600">Status</th><th className="p-1.5 text-left border border-slate-600">Notes</th></tr></thead>
+                  <tbody>{report.finalInspections.map((fi, i) => {
+                    const badge = inspectionStatusBadge(fi.status);
+                    return (
                     <tr key={i} className={i % 2 ? 'bg-slate-50' : ''}>
                       <td className="p-1.5 border border-slate-700 font-semibold">{fi.inspection}</td>
                       <td className="p-1.5 border border-slate-700">{fi.expected ? fmtShort(fi.expected) : ''}</td>
                       <td className="p-1.5 border border-slate-700">{fi.current ? fmtShort(fi.current) : ''}</td>
+                      <td className="p-1.5 border border-slate-700"><span style={badge.style}>{badge.text}</span></td>
                       <td className="p-1.5 border border-slate-700">{fi.notes}</td>
                     </tr>
-                  ))}</tbody>
+                  );})}</tbody>
                 </table>
               </PreviewSection>
             )}
