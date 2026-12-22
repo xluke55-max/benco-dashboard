@@ -1337,11 +1337,11 @@ function ReportPreview({ project, report, onBack, onEdit }) {
 
           <div className="page-break">
             <PreviewSection title={`Completed This Week | ${fmtShort(report.weekStart)} – ${fmtShort(report.weekEnd)}`}>
-              {filteredCompleted.length > 0 ? <ul className="list-disc pl-6 text-sm space-y-1">{filteredCompleted.map((c, i) => <li key={i}>{c}</li>)}</ul> : <p className="text-sm italic text-slate-500">No items reported.</p>}
+              {filteredCompleted.length > 0 ? <div className="text-sm space-y-1 pl-2">{filteredCompleted.map((c, i) => <div key={i} className="flex gap-2"><span className="flex-shrink-0 w-3">•</span><span className="flex-1">{c}</span></div>)}</div> : <p className="text-sm italic text-slate-500">No items reported.</p>}
             </PreviewSection>
 
             <PreviewSection title={`One Week Look-Ahead | ${fmtShort(addDays(report.weekEnd, 3))} – ${fmtShort(addDays(report.weekEnd, 7))}`}>
-              {filteredLookAhead.length > 0 ? <ul className="list-disc pl-6 text-sm space-y-1">{filteredLookAhead.map((c, i) => <li key={i}>{c}</li>)}</ul> : <p className="text-sm italic text-slate-500">No items.</p>}
+              {filteredLookAhead.length > 0 ? <div className="text-sm space-y-1 pl-2">{filteredLookAhead.map((c, i) => <div key={i} className="flex gap-2"><span className="flex-shrink-0 w-3">•</span><span className="flex-1">{c}</span></div>)}</div> : <p className="text-sm italic text-slate-500">No items.</p>}
             </PreviewSection>
 
             <PreviewSection title="Procurement | Long Lead Item Tracker">
